@@ -13,17 +13,17 @@ function buildOtpEmailHtml({ code, email, name }) {
   return `
   <div style="font-family:'Plus Jakarta Sans',Arial,sans-serif;background:#f8f9fb;padding:32px 16px;color:#111827;">
     <div style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #e5e7eb;border-radius:16px;overflow:hidden;box-shadow:0 10px 25px rgba(17,24,39,0.06);">
-      <div style="background:linear-gradient(135deg,#0f172a,#1e293b);padding:22px 28px;color:#ffffff;">
-        <div style="font-size:18px;font-weight:800;letter-spacing:-0.02em;">dp<span style="color:#60a5fa;">web</span></div>
-        <div style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#93c5fd;margin-top:2px;">Private Cloud &amp; Executive Domains</div>
+      <div style="background:linear-gradient(135deg,#0f3d2e,#071e16);padding:22px 28px;color:#ffffff;">
+        <div style="font-size:18px;font-weight:800;letter-spacing:-0.02em;">dp<span style="color:#f3c44d;">web</span></div>
+        <div style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#f3c44d;margin-top:2px;">Private Cloud &amp; Executive Domains</div>
       </div>
       <div style="padding:28px;">
         <p style="margin:0 0 12px;font-size:15px;color:#374151;">${greeting}</p>
         <p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#4b5563;">
           Use the one-time verification code below to sign in to the <strong>dpweb Executive Client Portal</strong> for <strong>${escapeHtml(email)}</strong>:
         </p>
-        <div style="background:#eff4ff;border:1px solid #bfd3fe;border-radius:12px;padding:18px;text-align:center;margin-bottom:20px;">
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#0039c7;margin-bottom:6px;">One-Time Sign-In Code</div>
+        <div style="background:#fef9eb;border:1px solid #ebd089;border-radius:12px;padding:18px;text-align:center;margin-bottom:20px;">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#08241a;margin-bottom:6px;">One-Time Sign-In Code</div>
           <div style="font-family:'JetBrains Mono',monospace;font-size:34px;font-weight:800;letter-spacing:8px;color:#111827;">${escapeHtml(code)}</div>
         </div>
         <p style="margin:0;font-size:13px;color:#6b7280;line-height:1.5;">
@@ -48,16 +48,16 @@ function buildOrderEmailHtml({ order }) {
   return `
   <div style="font-family:'Plus Jakarta Sans',Arial,sans-serif;background:#f8f9fb;padding:32px 16px;color:#111827;">
     <div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e5e7eb;border-radius:16px;overflow:hidden;">
-      <div style="background:linear-gradient(135deg,#014ef8,#0039c7);padding:22px 28px;color:#ffffff;">
+      <div style="background:linear-gradient(135deg,#0f3d2e,#071e16);padding:22px 28px;color:#ffffff;">
         <div style="font-size:18px;font-weight:800;">Infrastructure Provisioned • #${escapeHtml(order.orderId)}</div>
-        <div style="font-size:12px;opacity:0.9;margin-top:4px;">dpweb Private Cloud &amp; Executive Domains</div>
+        <div style="font-size:12px;color:#f3c44d;margin-top:4px;">dpweb Private Cloud &amp; Executive Domains</div>
       </div>
       <div style="padding:28px;">
         <p style="margin:0 0 16px;font-size:15px;color:#374151;">
           Your services are active in region <strong>${escapeHtml(order.datacenter || 'us-east')}</strong> with global nameservers <code>ns1.dphost.com</code> / <code>ns2.dphost.com</code>.
         </p>
         <table style="width:100%;border-collapse:collapse;margin-bottom:16px;">${itemRows}</table>
-        <div style="display:flex;justify-content:space-between;font-size:16px;font-weight:800;color:#014ef8;padding-top:8px;">
+        <div style="display:flex;justify-content:space-between;font-size:16px;font-weight:800;color:#0f3d2e;padding-top:8px;">
           <span>Total Settled (USD):</span>
           <span>$${Number(order.totals?.totalUSD || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
         </div>

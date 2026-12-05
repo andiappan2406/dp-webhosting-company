@@ -412,7 +412,7 @@ const AuthEngine = (() => {
           <button type="button" id="auth-change-email-btn" style="background:transparent;color:var(--color-primary);font-weight:700;cursor:pointer;margin-left:6px;text-decoration:underline;">Change</button>
         </div>
 
-        <div id="auth-preview-banner" style="display:none;background:var(--color-rose-50);border:1px solid var(--color-rose-200);border-radius:var(--radius-sm);padding:0.8rem;margin-bottom:1rem;font-size:0.83rem;color:#0039c7;"></div>
+        <div id="auth-preview-banner" style="display:none;background:var(--color-rose-50);border:1px solid var(--color-rose-200);border-radius:var(--radius-sm);padding:0.8rem;margin-bottom:1rem;font-size:0.83rem;color:#08241a;"></div>
 
         <div style="margin-bottom:1rem;">
           <label style="font-size:0.8rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px;">6-Digit Email Code</label>

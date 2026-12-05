@@ -17,11 +17,6 @@ document.addEventListener('DOMContentLoaded', () => {
     AuthEngine.init();
   }
 
-  // Initialize dpweb Image & Crop Studio
-  if (typeof ImageStudioEngine !== 'undefined') {
-    ImageStudioEngine.init();
-  }
-
   // Initialize Interactive Components
   initThemeToggle();
   initCurrencySelector();
@@ -58,7 +53,7 @@ function initThemeToggle() {
       document.documentElement.setAttribute('data-theme', nextTheme);
       localStorage.setItem('dp_theme_v2', nextTheme);
       updateThemeIcon(nextTheme);
-      CartEngine.showToast(`Switched to ${nextTheme === 'light' ? 'White & Cobalt' : 'Obsidian'} theme`, 'info');
+      CartEngine.showToast(`Switched to ${nextTheme === 'light' ? 'Emerald & Ivory' : 'Dark Forest'} theme`, 'info');
     });
   }
 
