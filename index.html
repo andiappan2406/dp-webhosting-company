@@ -7,6 +7,8 @@
   <meta name="description" content="Register executive domains (.com, .ai, .io, .inc, .luxury) with Hardware Lock and launch on sovereign NVMe cloud clusters with white-glove concierge engineering and 99.999% SLA.">
   <meta name="keywords" content="enterprise cloud hosting, luxury domain registration, managed wordpress concierge, dedicated hyper-vps, sovereign cloud, whois vault, dp host">
   <meta name="robots" content="index, follow">
+  <!-- Set your Render URL here if hosting frontend separately on Vercel (leave empty when served by Render) -->
+  <meta name="dp-api-base" content="">
   <link rel="canonical" href="https://dphost.com/">
 
   <!-- OpenGraph / Social Meta Tags -->
@@ -1233,8 +1235,12 @@
           <p style="font-size:0.9rem; line-height:1.65; margin-bottom:1.25rem;">
             DP Host is a bespoke enterprise cloud hosting provider and ICANN-accredited domain custodian delivering Tier IV private infrastructure and 24/7 senior architect support.
           </p>
-          <div style="font-size:0.85rem; color:#34d399; display:flex; align-items:center; gap:0.5rem; margin-bottom:1.25rem;">
+          <div style="font-size:0.85rem; color:#34d399; display:flex; align-items:center; gap:0.5rem; margin-bottom:0.65rem;">
             <span class="pulse-dot"></span> 24/7/365 Global Network NOC Active
+          </div>
+          <div id="render-server-pill" style="font-size:0.8rem; color:#d1d5db; display:flex; align-items:center; gap:0.45rem; margin-bottom:1.25rem;">
+            <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#f59e0b;"></span>
+            <span>Checking Render Cloud...</span>
           </div>
 
           <!-- Social Media Links -->
@@ -1315,8 +1321,8 @@
           <p style="font-size:0.85rem; margin-bottom:1rem;">
             Receive private infrastructure advisories, security bulletins, and premium domain availability alerts.
           </p>
-          <form onsubmit="event.preventDefault(); CartEngine.showToast('Subscribed to DP Host Executive Briefings.', 'success'); this.reset();" style="display:flex; gap:0.4rem;">
-            <input type="email" class="form-control" placeholder="cto@enterprise.com" style="font-size:0.85rem; padding:0.6rem 0.8rem;" required>
+          <form id="newsletter-form" style="display:flex; gap:0.4rem;">
+            <input type="email" id="newsletter-email" class="form-control" placeholder="cto@enterprise.com" style="font-size:0.85rem; padding:0.6rem 0.8rem;" required>
             <button type="submit" class="btn btn-primary btn-sm">Join</button>
           </form>
           <div style="margin-top:1.25rem;">
@@ -1441,22 +1447,22 @@
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1rem;">
         <div>
           <label style="font-size:0.8rem; font-weight:600; color:var(--text-secondary); display:block; margin-bottom:4px;">First Name</label>
-          <input type="text" class="form-control" placeholder="Alex" autocomplete="given-name" required>
+          <input type="text" id="checkout-first-name" class="form-control" placeholder="Alex" autocomplete="given-name" required>
         </div>
         <div>
           <label style="font-size:0.8rem; font-weight:600; color:var(--text-secondary); display:block; margin-bottom:4px;">Last Name</label>
-          <input type="text" class="form-control" placeholder="Vance" autocomplete="family-name" required>
+          <input type="text" id="checkout-last-name" class="form-control" placeholder="Vance" autocomplete="family-name" required>
         </div>
       </div>
 
       <div style="margin-bottom:1rem;">
         <label style="font-size:0.8rem; font-weight:600; color:var(--text-secondary); display:block; margin-bottom:4px;">Corporate Email (For Root &amp; Concierge Access)</label>
-        <input type="email" class="form-control" placeholder="cto@enterprise.com" autocomplete="email" inputmode="email" required>
+        <input type="email" id="checkout-email" class="form-control" placeholder="cto@enterprise.com" autocomplete="email" inputmode="email" required>
       </div>
 
       <div style="margin-bottom:1rem;">
         <label style="font-size:0.8rem; font-weight:600; color:var(--text-secondary); display:block; margin-bottom:4px;">Primary Sovereign Datacenter Region</label>
-        <select class="form-control" style="cursor:pointer;">
+        <select id="checkout-datacenter" class="form-control" style="cursor:pointer;">
           <option value="us-east">🇺🇸 US East (New York) — Tier IV Vault</option>
           <option value="us-west">🇺🇸 US West (Silicon Valley) — Tier IV Vault</option>
           <option value="eu-central">🇩🇪 EU Central (Frankfurt) — Sovereign EU</option>
@@ -1498,36 +1504,13 @@
     </form>
   </dialog>
 
-  <!-- 2. CLIENT LOGIN MODAL -->
+  <!-- 2. CLIENT LOGIN / MAIL OTP PORTAL MODAL -->
   <dialog id="login-modal" aria-labelledby="login-title">
     <div class="modal-header">
-      <h3 id="login-title">Executive Client Portal</h3>
+      <h3 id="login-title">Mail-Based Client Sign In</h3>
       <button class="modal-close" id="close-login-btn" aria-label="Close Login">&times;</button>
     </div>
-
-    <form onsubmit="event.preventDefault(); CartEngine.showToast('Authenticated! Opening Private Cloud Console...', 'success'); setTimeout(() => document.getElementById('login-modal').close(), 800);">
-      <div style="margin-bottom:1rem;">
-        <label style="font-size:0.8rem; font-weight:600; color:var(--text-secondary); display:block; margin-bottom:4px;">Enterprise Email</label>
-        <input type="email" class="form-control" placeholder="client@enterprise.com" autocomplete="email" inputmode="email" required>
-      </div>
-
-      <div style="margin-bottom:1.25rem;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-          <label style="font-size:0.8rem; font-weight:600; color:var(--text-secondary);">Password / Hardware Token</label>
-          <a href="javascript:void(0)" onclick="CartEngine.showToast('Concierge reset link dispatched.', 'info')" style="font-size:0.75rem; color:var(--color-primary); font-weight:600;">Forgot?</a>
-        </div>
-        <input type="password" class="form-control" placeholder="••••••••••••" autocomplete="current-password" required>
-      </div>
-
-      <button type="submit" class="btn btn-primary" style="width:100%; padding:0.85rem;">
-        Sign In to Console
-      </button>
-
-      <div style="text-align:center; margin-top:1.25rem; font-size:0.85rem; color:var(--text-muted);">
-        New enterprise client?
-        <a href="#hosting-plans" onclick="document.getElementById('login-modal').close()" style="color:var(--color-primary); font-weight:700;">Select a private cloud tier</a> to begin onboarding.
-      </div>
-    </form>
+    <div id="portal-modal-body"></div>
   </dialog>
 
   <!-- ==================== FLOATING LIVE CONCIERGE CHAT ==================== -->
@@ -1576,6 +1559,7 @@
   <!-- Scripts -->
   <script src="js/cart.js"></script>
   <script src="js/domain-search.js"></script>
+  <script src="js/auth.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

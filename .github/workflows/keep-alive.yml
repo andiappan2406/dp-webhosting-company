@@ -1,0 +1,20 @@
+name: Render Free-Tier Keep-Alive Ping
+
+on:
+  schedule:
+    # Pings every 12 minutes so Render's 15-minute free-tier sleep timer doesn't idle out
+    - cron: '*/12 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping-render:
+    runs-on: ubuntu-latest
+    if: ${{ vars.RENDER_APP_URL != '' }}
+    steps:
+      - name: Wake / Ping Render Server
+        run: |
+          URL="${{ vars.RENDER_APP_URL }}"
+          URL="${URL%/}/api/ping"
+          echo "Pinging $URL"
+          curl -fsS --max-time 60 --retry 2 "$URL"
+          echo ""

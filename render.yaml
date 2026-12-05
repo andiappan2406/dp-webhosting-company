@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: dpweb-hosting
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: MAIL_FROM
+        value: DP Host Concierge <onboarding@resend.dev>
+      - key: RESEND_API_KEY
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: ALLOW_DEV_OTP_PREVIEW
+        value: "true"
+      - key: KEEP_ALIVE_INTERVAL_MS
+        value: "600000"

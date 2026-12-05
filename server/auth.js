@@ -1,0 +1,112 @@
+const crypto = require('node:crypto');
+const config = require('./config');
+
+function base64UrlEncode(input) {
+  return Buffer.from(input)
+    .toString('base64')
+    .replace(/=/g, '')
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_');
+}
+
+function base64UrlDecode(str) {
+  const padded = str.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((str.length + 3) % 4);
+  return Buffer.from(padded, 'base64').toString('utf8');
+}
+
+function hashOtp(email, code) {
+  return crypto
+    .createHmac('sha256', config.authSecret)
+    .update(`${email.toLowerCase()}:${String(code).trim()}`)
+    .digest('hex');
+}
+
+function generateSixDigitOtp() {
+  return String(crypto.randomInt(100000, 1000000));
+}
+
+function createSessionToken({ email, name }) {
+  const header = base64UrlEncode(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
+  const payload = base64UrlEncode(
+    JSON.stringify({
+      sub: email,
+      name: name || email.split('@')[0],
+      iat: Date.now(),
+      exp: Date.now() + config.sessionTtlMs
+    })
+  );
+  const sig = base64UrlEncode(
+    crypto.createHmac('sha256', config.authSecret).update(`${header}.${payload}`).digest()
+  );
+  return `${header}.${payload}.${sig}`;
+}
+
+function verifySessionToken(token) {
+  if (!token || typeof token !== 'string') return null;
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+
+  const [header, payload, sig] = parts;
+  const expectedSig = base64UrlEncode(
+    crypto.createHmac('sha256', config.authSecret).update(`${header}.${payload}`).digest()
+  );
+
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expectedSig);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    return null;
+  }
+
+  try {
+    const decoded = JSON.parse(base64UrlDecode(payload));
+    if (!decoded.exp || decoded.exp < Date.now()) return null;
+    return decoded;
+  } catch {
+    return null;
+  }
+}
+
+function parseCookies(cookieHeader) {
+  const out = {};
+  if (!cookieHeader) return out;
+  for (const part of cookieHeader.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx === -1) continue;
+    const k = part.slice(0, idx).trim();
+    const v = part.slice(idx + 1).trim();
+    try {
+      out[k] = decodeURIComponent(v);
+    } catch {
+      out[k] = v;
+    }
+  }
+  return out;
+}
+
+function extractRequestUser(req) {
+  const authHeader = req.headers.authorization || '';
+  if (authHeader.startsWith('Bearer ')) {
+    const token = authHeader.slice(7).trim();
+    const user = verifySessionToken(token);
+    if (user) return user;
+  }
+
+  const cookies = parseCookies(req.headers.cookie);
+  if (cookies.dp_session) {
+    return verifySessionToken(cookies.dp_session);
+  }
+  return null;
+}
+
+function isValidEmail(email) {
+  return typeof email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim()) && email.length <= 254;
+}
+
+module.exports = {
+  hashOtp,
+  generateSixDigitOtp,
+  createSessionToken,
+  verifySessionToken,
+  extractRequestUser,
+  isValidEmail
+};

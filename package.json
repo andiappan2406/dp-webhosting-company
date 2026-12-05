@@ -1,0 +1,17 @@
+{
+  "name": "dp-webhosting-company",
+  "version": "2.0.0",
+  "description": "DP Host - Enterprise Cloud Hosting & Domain Registrar with Mail-Based Auth & Render Free-Tier Keep-Alive",
+  "main": "server/index.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "nodemailer": "^6.9.16"
+  }
+}

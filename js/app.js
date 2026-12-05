@@ -12,6 +12,11 @@ document.addEventListener('DOMContentLoaded', () => {
   CartEngine.renderCart();
   CartEngine.updateAllPricesOnPage();
 
+  // Initialize Mail Auth & Render Wake/Ping Engine
+  if (typeof AuthEngine !== 'undefined') {
+    AuthEngine.init();
+  }
+
   // Initialize Interactive Components
   initThemeToggle();
   initCurrencySelector();
@@ -19,6 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initLatencySimulator();
   initCartDrawerControls();
   initModals();
+  initNewsletterForm();
   initSupportChat();
   initMobileNav();
   initCouponForm();
@@ -308,7 +314,13 @@ function initModals() {
   const closeLoginBtn = document.getElementById('close-login-btn');
 
   if (openLoginBtn && loginModal) {
-    openLoginBtn.addEventListener('click', () => loginModal.showModal());
+    openLoginBtn.addEventListener('click', () => {
+      if (typeof AuthEngine !== 'undefined') {
+        AuthEngine.openPortalModal();
+      } else {
+        loginModal.showModal();
+      }
+    });
   }
 
   if (closeLoginBtn && loginModal) {
@@ -367,12 +379,25 @@ function openCheckoutModal() {
     `;
   }
 
+  const emailInput = document.getElementById('checkout-email');
+  const signedUser = typeof AuthEngine !== 'undefined' ? AuthEngine.getCurrentUser() : null;
+  if (emailInput && signedUser && signedUser.email && !emailInput.value) {
+    emailInput.value = signedUser.email;
+  }
+
   checkoutModal.showModal();
 }
 
-function handleCheckoutSubmission() {
+async function handleCheckoutSubmission() {
   const submitBtn = document.getElementById('checkout-pay-btn');
   const checkoutModal = document.getElementById('checkout-modal');
+  const firstName = document.getElementById('checkout-first-name')?.value?.trim() || '';
+  const lastName = document.getElementById('checkout-last-name')?.value?.trim() || '';
+  const email = document.getElementById('checkout-email')?.value?.trim() || '';
+  const datacenter = document.getElementById('checkout-datacenter')?.value || 'us-east';
+  const paymentMethod = document.querySelector('input[name="payment"]:checked')?.value || 'card';
+  const items = CartEngine.getItems();
+  const totals = CartEngine.getCartTotals();
 
   if (submitBtn) {
     submitBtn.disabled = true;
@@ -380,22 +405,69 @@ function handleCheckoutSubmission() {
       <svg class="animate-spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <circle cx="12" cy="12" r="10" stroke-dasharray="32" stroke-linecap="round"></circle>
       </svg>
-      Provisioning Cloud Infrastructure...
+      Provisioning via Render Cloud...
     `;
   }
 
-  setTimeout(() => {
+  let orderId = 'DP-' + Math.floor(100000 + Math.random() * 900000);
+  try {
+    if (typeof AuthEngine !== 'undefined') {
+      const { ok, data } = await AuthEngine.apiFetch(
+        '/api/orders',
+        {
+          method: 'POST',
+          body: JSON.stringify({ firstName, lastName, email, datacenter, paymentMethod, items, totals })
+        },
+        { retries: 2 }
+      );
+      if (ok && data?.order?.orderId) {
+        orderId = data.order.orderId;
+      }
+    }
+  } catch {
+    // Graceful fallback if static-only without backend
+  } finally {
     if (submitBtn) {
       submitBtn.disabled = false;
-      submitBtn.innerHTML = 'Complete Order & Provision Services';
+      submitBtn.innerHTML = 'Authorize &amp; Provision Private Infrastructure';
     }
-
     if (checkoutModal) checkoutModal.close();
-
-    const orderId = 'DP-' + Math.floor(100000 + Math.random() * 900000);
     showSuccessOrderModal(orderId);
     CartEngine.clearCart();
-  }, 1600);
+  }
+}
+
+/* --- FOOTER NEWSLETTER FORM --- */
+function initNewsletterForm() {
+  const form = document.getElementById('newsletter-form');
+  const emailInput = document.getElementById('newsletter-email');
+  if (!form || !emailInput) return;
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = emailInput.value.trim();
+    if (!email) return;
+
+    try {
+      if (typeof AuthEngine !== 'undefined') {
+        const { ok, data } = await AuthEngine.apiFetch('/api/newsletter', {
+          method: 'POST',
+          body: JSON.stringify({ email })
+        });
+        if (ok) {
+          CartEngine.showToast(data.message || 'Subscribed to DP Host Executive Briefings!', 'success');
+          form.reset();
+          return;
+        }
+        CartEngine.showToast(data?.error || 'Could not subscribe right now.', 'error');
+        return;
+      }
+    } catch {
+      // Fallback
+    }
+    CartEngine.showToast('Subscribed to DP Host Executive Briefings.', 'success');
+    form.reset();
+  });
 }
 
 function showSuccessOrderModal(orderId) {
@@ -451,7 +523,7 @@ function initSupportChat() {
   }
 
   if (form && input && messagesBox) {
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const text = input.value.trim();
       if (!text) return;
@@ -459,11 +531,29 @@ function initSupportChat() {
       appendChatMessage(text, 'user');
       input.value = '';
 
-      // Simulated Bot typing
+      try {
+        if (typeof AuthEngine !== 'undefined') {
+          const { ok, data } = await AuthEngine.apiFetch(
+            '/api/support/chat',
+            {
+              method: 'POST',
+              body: JSON.stringify({ message: text })
+            },
+            { retries: 1 }
+          );
+          if (ok && data?.reply) {
+            appendChatMessage(data.reply, 'bot');
+            return;
+          }
+        }
+      } catch {
+        // Fallback to local response
+      }
+
       setTimeout(() => {
         const reply = generateSupportBotReply(text);
         appendChatMessage(reply, 'bot');
-      }, 600);
+      }, 300);
     });
   }
 

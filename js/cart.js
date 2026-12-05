@@ -270,6 +270,7 @@ const CartEngine = (() => {
     removeItem,
     clearCart,
     applyCoupon,
+    getItems: () => [...cartItems],
     getCartTotals: calculateTotals,
     formatPrice,
     setCurrency,
