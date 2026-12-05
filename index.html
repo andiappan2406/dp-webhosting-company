@@ -3,12 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DP Host - Bespoke Enterprise Cloud Hosting &amp; Executive Domain Registrar</title>
-  <meta name="description" content="Register executive domains (.com, .ai, .io, .inc, .luxury) with Hardware Lock and launch on sovereign NVMe cloud clusters with white-glove concierge engineering and 99.999% SLA.">
+  <title>dpweb — Fast, secure hosting for ambitious websites</title>
+  <meta name="description" content="Premium web hosting, domains, and managed infrastructure for modern businesses. Fast NVMe servers, secure networking, and real human support.">
   <meta name="keywords" content="enterprise cloud hosting, luxury domain registration, managed wordpress concierge, dedicated hyper-vps, sovereign cloud, whois vault, dp host">
   <meta name="robots" content="index, follow">
   <!-- Set your Render URL here if hosting frontend separately on Vercel (leave empty when served by Render) -->
   <meta name="dp-api-base" content="">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/images/favicon.png">
+  <link rel="shortcut icon" href="assets/images/favicon.png">
+  <link rel="apple-touch-icon" href="assets/images/favicon.png">
   <link rel="canonical" href="https://dphost.com/">
 
   <!-- OpenGraph / Social Meta Tags -->
@@ -32,7 +35,7 @@
         "@id": "https://dphost.com/#organization",
         "name": "DP Web Hosting & Domain Registrar Company",
         "url": "https://dphost.com",
-        "logo": "https://dphost.com/assets/images/hero_datacenter.jpg",
+        "logo": "https://dphost.com/assets/images/dpweb-logo.png",
         "sameAs": [
           "https://twitter.com/dphosting",
           "https://linkedin.com/company/dphost",
@@ -87,18 +90,12 @@
   <header class="navbar" id="site-navbar">
     <div class="container nav-container">
       <!-- Brand Logo -->
-      <a href="#" class="brand-logo" id="brand-logo" aria-label="DP Host Homepage">
+      <a href="#" class="brand-logo" id="brand-logo" aria-label="dpweb Homepage">
         <div class="logo-icon-wrapper">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
-            <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
-            <line x1="6" y1="6" x2="6.01" y2="6"></line>
-            <line x1="6" y1="18" x2="6.01" y2="18"></line>
-            <path d="M18 6h.01M18 18h.01"></path>
-          </svg>
+          <img src="assets/images/dpweb-mark.png" alt="dpweb logo mark" width="34" height="34">
         </div>
         <div class="logo-text">
-          <span>DP HOST</span>
+          <span>dp<span style="color:var(--color-primary);">web</span></span>
           <span>Private Cloud &amp; Domains</span>
         </div>
       </a>
@@ -111,6 +108,7 @@
           <li><a href="#hosting-plans" class="nav-link">Hosting</a></li>
           <li><a href="#features-section" class="nav-link">Engineering</a></li>
           <li><a href="#infrastructure" class="nav-link">Network</a></li>
+          <li><a href="#media-studio" class="nav-link">Studio</a></li>
           <li><a href="#tld-explorer" class="nav-link">Registry</a></li>
           <li><a href="#faq-section" class="nav-link">FAQ</a></li>
         </ul>
@@ -184,16 +182,16 @@
           </div>
 
           <h1 class="hero-title">
-            Bespoke <span class="text-gradient">Private Cloud Hosting</span> &amp; Executive Domain Registry
+            Fast hosting for <span class="text-gradient">ambitious websites</span>
           </h1>
 
           <p class="hero-desc">
-            Engineered for high-growth enterprises, luxury brands, and mission-critical SaaS platforms. Experience isolated PCIe 5.0 NVMe clusters, hardware-locked domains, and a dedicated systems architect on call 24/7.
+            Launch on a faster, safer foundation. dpweb brings premium NVMe hosting, effortless domains, and human support together in one beautifully simple platform.
           </p>
 
           <div class="hero-cta-row">
-            <a href="#hosting-plans" class="btn btn-primary btn-lg">Explore Private Plans</a>
-            <a href="#comparison-matrix" class="btn btn-secondary btn-lg">Compare Cluster Specs</a>
+            <a href="#hosting-plans" class="btn btn-primary btn-lg">Explore hosting plans</a>
+            <a href="#services-section" class="btn btn-secondary btn-lg">See what’s included</a>
           </div>
 
           <div class="hero-trust-micro">
@@ -1079,7 +1077,131 @@
       </div>
     </section>
 
-    <!-- ==================== CUSTOMER TESTIMONIALS (LIGHT ROSE SECTION) ==================== -->
+    <!-- ==================== DPWEB BRAND & IMAGE STUDIO (CROP + FILTERS) ==================== -->
+    <section class="section section-alt-grey" id="media-studio">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-tag">Built-In Creative Utility</div>
+          <h2>dpweb Brand &amp; Image Studio</h2>
+          <p>Crop, rotate, flip, and apply live studio color filters to your logos, favicons, and hero media right inside your browser—zero uploads required.</p>
+        </div>
+
+        <div class="studio-workspace">
+          <!-- Left: Canvas Stage & Crop/Transform Toolbar -->
+          <div>
+            <div class="studio-toolbar">
+              <div class="studio-tool-group">
+                <label class="btn btn-primary btn-sm" for="studio-file-input" style="cursor:pointer;">
+                  📁 Upload Image
+                </label>
+                <input type="file" id="studio-file-input" accept="image/*" hidden>
+
+                <button type="button" class="btn btn-secondary btn-sm" id="studio-toggle-crop">✂️ Crop</button>
+                <select id="studio-crop-aspect" class="domain-tld-select" style="padding:0.42rem 0.65rem; font-size:0.82rem;" aria-label="Crop Aspect Ratio">
+                  <option value="free">Free Crop</option>
+                  <option value="1:1">1:1 (Logo / Favicon)</option>
+                  <option value="16:9">16:9 (Hero Banner)</option>
+                  <option value="4:3">4:3 (Card Media)</option>
+                </select>
+                <button type="button" class="btn btn-primary btn-sm" id="studio-apply-crop" style="display:none;">✓ Apply Crop</button>
+              </div>
+
+              <div class="studio-tool-group">
+                <button type="button" class="btn btn-secondary btn-sm" id="studio-rotate-left" title="Rotate 90° Left">↺</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="studio-rotate-right" title="Rotate 90° Right">↻</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="studio-flip-h" title="Flip Horizontal">⇄</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="studio-flip-v" title="Flip Vertical">⇅</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="studio-reset-btn">Reset</button>
+              </div>
+            </div>
+
+            <div class="studio-canvas-stage" id="studio-canvas-stage">
+              <canvas id="studio-preview-canvas"></canvas>
+              <div class="studio-crop-overlay" id="studio-crop-overlay">
+                <div class="studio-crop-box" id="studio-crop-box">
+                  <div class="crop-handle nw" data-handle="nw"></div>
+                  <div class="crop-handle ne" data-handle="ne"></div>
+                  <div class="crop-handle sw" data-handle="sw"></div>
+                  <div class="crop-handle se" data-handle="se"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="studio-sample-row">
+              <div class="studio-tool-group">
+                <span style="font-size:0.8rem; font-weight:700; color:var(--text-muted);">Quick Assets:</span>
+                <button type="button" class="btn btn-secondary btn-sm studio-sample-btn" data-src="assets/images/dpweb-mark.png">dpweb Mark</button>
+                <button type="button" class="btn btn-secondary btn-sm studio-sample-btn" data-src="assets/images/hero_datacenter.jpg">Datacenter Hero</button>
+                <button type="button" class="btn btn-secondary btn-sm studio-sample-btn" data-src="assets/images/domain_network.jpg">Edge Network</button>
+              </div>
+              <span class="badge badge-grey" id="studio-dimensions-badge">— × — px</span>
+            </div>
+          </div>
+
+          <!-- Right: Filter Presets, Adjustments & Export -->
+          <div class="studio-sidebar">
+            <div>
+              <div style="font-size:0.8rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:0.55rem;">
+                Quick Filter Presets
+              </div>
+              <div class="filter-preset-grid">
+                <button type="button" class="studio-preset-btn active" data-preset="original">Original</button>
+                <button type="button" class="studio-preset-btn" data-preset="vivid">Vivid</button>
+                <button type="button" class="studio-preset-btn" data-preset="cool">Cobalt Cool</button>
+                <button type="button" class="studio-preset-btn" data-preset="warm">Warm</button>
+                <button type="button" class="studio-preset-btn" data-preset="noir">Noir B&amp;W</button>
+                <button type="button" class="studio-preset-btn" data-preset="vintage">Vintage</button>
+              </div>
+            </div>
+
+            <div class="studio-sliders-list">
+              <div class="studio-range-row">
+                <div class="studio-range-head"><span>Brightness</span><span id="studio-val-brightness">100%</span></div>
+                <input type="range" class="studio-range-input" id="studio-range-brightness" min="50" max="150" value="100">
+              </div>
+              <div class="studio-range-row">
+                <div class="studio-range-head"><span>Contrast</span><span id="studio-val-contrast">100%</span></div>
+                <input type="range" class="studio-range-input" id="studio-range-contrast" min="50" max="150" value="100">
+              </div>
+              <div class="studio-range-row">
+                <div class="studio-range-head"><span>Saturation</span><span id="studio-val-saturation">100%</span></div>
+                <input type="range" class="studio-range-input" id="studio-range-saturation" min="0" max="200" value="100">
+              </div>
+              <div class="studio-range-row">
+                <div class="studio-range-head"><span>Grayscale</span><span id="studio-val-grayscale">0%</span></div>
+                <input type="range" class="studio-range-input" id="studio-range-grayscale" min="0" max="100" value="0">
+              </div>
+              <div class="studio-range-row">
+                <div class="studio-range-head"><span>Sepia</span><span id="studio-val-sepia">0%</span></div>
+                <input type="range" class="studio-range-input" id="studio-range-sepia" min="0" max="100" value="0">
+              </div>
+              <div class="studio-range-row">
+                <div class="studio-range-head"><span>Blur</span><span id="studio-val-blur">0px</span></div>
+                <input type="range" class="studio-range-input" id="studio-range-blur" min="0" max="10" step="0.5" value="0">
+              </div>
+            </div>
+
+            <div style="border-top:1px solid var(--border-subtle); padding-top:1rem; display:flex; flex-direction:column; gap:0.6rem; margin-top:auto;">
+              <div style="display:flex; gap:0.5rem; align-items:center;">
+                <select id="studio-export-format" class="form-control" style="padding:0.55rem 0.75rem; font-size:0.85rem; flex:1;" aria-label="Export Format">
+                  <option value="image/png">PNG (Transparent / Lossless)</option>
+                  <option value="image/jpeg">JPG (Compressed Web)</option>
+                  <option value="image/webp">WebP (Next-Gen Speed)</option>
+                </select>
+                <button type="button" class="btn btn-primary btn-sm" id="studio-download-btn" style="padding:0.62rem 1rem;">
+                  ⬇ Download
+                </button>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="studio-apply-logo-btn" style="width:100%;">
+                ✨ Preview as Site Navbar Logo
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CUSTOMER TESTIMONIALS ==================== -->
     <section class="section section-alt-rose">
       <div class="container">
         <div class="section-header">
@@ -1095,7 +1217,7 @@
               "Moving our global storefront onto Executive Cloud Pro cut TTFB from 680ms to 112ms overnight. Having an assigned architect in Slack during peak launches is worth every dollar."
             </p>
             <div style="display:flex; align-items:center; gap:0.75rem;">
-              <div style="width:42px; height:42px; border-radius:50%; background:linear-gradient(135deg, #e11d48, #9f1239); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:0.95rem; color:#fff;">
+              <div style="width:42px; height:42px; border-radius:50%; background:linear-gradient(135deg, #014ef8, #0039c7); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:0.95rem; color:#fff;">
                 AV
               </div>
               <div>
@@ -1111,7 +1233,7 @@
               "We consolidated 40 corporate .com, .ai, and .inc domains into DP Host's hardware-locked registrar vault. White-glove DNS cutover had zero downtime and immaculate audit trails."
             </p>
             <div style="display:flex; align-items:center; gap:0.75rem;">
-              <div style="width:42px; height:42px; border-radius:50%; background:linear-gradient(135deg, #1f2937, #e11d48); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:0.95rem; color:#fff;">
+              <div style="width:42px; height:42px; border-radius:50%; background:linear-gradient(135deg, #0f172a, #014ef8); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:0.95rem; color:#fff;">
                 SR
               </div>
               <div>
@@ -1127,7 +1249,7 @@
               "Our Sovereign Enterprise Cluster absorbed 180,000 concurrent holiday shoppers without a single 504 error. True single-tenant performance with real senior engineers."
             </p>
             <div style="display:flex; align-items:center; gap:0.75rem;">
-              <div style="width:42px; height:42px; border-radius:50%; background:linear-gradient(135deg, #be123c, #fb7185); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:0.95rem; color:#fff;">
+              <div style="width:42px; height:42px; border-radius:50%; background:linear-gradient(135deg, #0039c7, #3b82f6); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:0.95rem; color:#fff;">
                 DL
               </div>
               <div>
@@ -1218,22 +1340,17 @@
       <div class="footer-grid">
         <!-- Col 1: About & Accreditation -->
         <div class="footer-col">
-          <div class="brand-logo" style="margin-bottom: 1rem;">
+          <div class="brand-logo footer-brand" style="margin-bottom: 1rem;">
             <div class="logo-icon-wrapper">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5">
-                <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
-                <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
-                <line x1="6" y1="6" x2="6.01" y2="6"></line>
-                <line x1="6" y1="18" x2="6.01" y2="18"></line>
-              </svg>
+              <img src="assets/images/dpweb-mark.png" alt="dpweb logo mark" width="34" height="34">
             </div>
             <div class="logo-text">
-              <span>DP HOST</span>
+              <span>dp<span style="color:#60a5fa;">web</span></span>
               <span>Private Cloud &amp; Domains</span>
             </div>
           </div>
           <p style="font-size:0.9rem; line-height:1.65; margin-bottom:1.25rem;">
-            DP Host is a bespoke enterprise cloud hosting provider and ICANN-accredited domain custodian delivering Tier IV private infrastructure and 24/7 senior architect support.
+            dpweb gives creators, teams, and growing businesses the speed and confidence to build online. Premium infrastructure without the enterprise theatre.
           </p>
           <div style="font-size:0.85rem; color:#34d399; display:flex; align-items:center; gap:0.5rem; margin-bottom:0.65rem;">
             <span class="pulse-dot"></span> 24/7/365 Global Network NOC Active
@@ -1559,6 +1676,7 @@
   <!-- Scripts -->
   <script src="js/cart.js"></script>
   <script src="js/domain-search.js"></script>
+  <script src="js/image-editor.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/app.js"></script>
 </body>

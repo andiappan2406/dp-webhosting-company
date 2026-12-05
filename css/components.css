@@ -29,7 +29,7 @@
 .domain-search-form:focus-within {
   border-color: var(--color-primary);
   background: var(--bg-card);
-  box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.12);
+  box-shadow: 0 0 0 4px rgba(1, 78, 248, 0.12);
 }
 
 .domain-input-icon {
@@ -70,19 +70,19 @@
   justify-content: center;
   gap: 0.5rem;
   padding: 0.88rem 1.75rem;
-  background: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
+  background: linear-gradient(135deg, #014ef8 0%, #0039c7 100%);
   color: #ffffff;
   border-radius: var(--radius-sm);
   font-weight: 700;
   cursor: pointer;
   transition: all var(--transition-fast);
-  box-shadow: 0 4px 12px rgba(225, 29, 72, 0.28);
+  box-shadow: 0 4px 12px rgba(1, 78, 248, 0.25);
 }
 
 .search-submit-btn:hover {
   filter: brightness(1.06);
   transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(225, 29, 72, 0.38);
+  box-shadow: 0 6px 18px rgba(1, 78, 248, 0.36);
 }
 
 /* Quick TLD Pills */
@@ -267,7 +267,7 @@
   left: 0;
   right: 0;
   height: 3px;
-  background: linear-gradient(90deg, var(--color-primary), #fb7185);
+  background: linear-gradient(90deg, var(--color-primary), #3b82f6);
   opacity: 0;
   transition: opacity var(--transition-normal);
 }
@@ -463,9 +463,9 @@
 }
 
 .billing-option.active {
-  background: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
+  background: linear-gradient(135deg, #014ef8 0%, #0039c7 100%);
   color: #ffffff;
-  box-shadow: 0 3px 10px rgba(225, 29, 72, 0.28);
+  box-shadow: 0 3px 10px rgba(1, 78, 248, 0.25);
 }
 
 .pricing-grid {
@@ -493,9 +493,9 @@
   box-shadow: var(--shadow-lg);
 }
 
-/* Featured Light Rose Hostinger-Style Plan Card */
+/* Featured Cobalt Blue Hostinger-Style Plan Card */
 .pricing-card.featured {
-  background: linear-gradient(180deg, #fff5f6 0%, #ffffff 38%);
+  background: linear-gradient(180deg, #eff4ff 0%, #ffffff 38%);
   border: 2px solid var(--color-primary);
   box-shadow: var(--shadow-glow);
   transform: scale(1.03);
@@ -503,7 +503,7 @@
 }
 
 [data-theme="dark"] .pricing-card.featured {
-  background: linear-gradient(180deg, rgba(225, 29, 72, 0.14) 0%, var(--bg-card) 45%);
+  background: linear-gradient(180deg, rgba(59, 130, 246, 0.14) 0%, var(--bg-card) 45%);
 }
 
 .pricing-card.featured:hover {
@@ -515,7 +515,7 @@
   top: -13px;
   left: 50%;
   transform: translateX(-50%);
-  background: linear-gradient(90deg, #e11d48, #be123c);
+  background: linear-gradient(90deg, #014ef8, #0039c7);
   color: #ffffff;
   font-size: 0.72rem;
   font-weight: 800;
@@ -524,7 +524,7 @@
   padding: 0.32rem 1.2rem;
   border-radius: var(--radius-full);
   white-space: nowrap;
-  box-shadow: 0 4px 12px rgba(225, 29, 72, 0.32);
+  box-shadow: 0 4px 12px rgba(1, 78, 248, 0.3);
 }
 
 .plan-header {
@@ -565,7 +565,7 @@
 
 .plan-save-chip {
   background: var(--color-rose-100);
-  color: #9f1239;
+  color: #0039c7;
   font-size: 0.72rem;
   font-weight: 800;
   padding: 0.15rem 0.55rem;
@@ -573,8 +573,8 @@
 }
 
 [data-theme="dark"] .plan-save-chip {
-  background: rgba(251, 113, 133, 0.2);
-  color: #fda4af;
+  background: rgba(59, 130, 246, 0.22);
+  color: #93c5fd;
 }
 
 .price-amount {
@@ -687,12 +687,12 @@
 }
 
 .comparison-matrix td.col-featured {
-  background: rgba(255, 241, 242, 0.45);
+  background: rgba(239, 244, 255, 0.65);
   font-weight: 600;
 }
 
 [data-theme="dark"] .comparison-matrix td.col-featured {
-  background: rgba(225, 29, 72, 0.06);
+  background: rgba(59, 130, 246, 0.08);
 }
 
 .comparison-matrix tbody tr:hover td {
@@ -766,12 +766,12 @@
   justify-content: space-between;
   gap: 2rem;
   flex-wrap: wrap;
-  background: linear-gradient(135deg, #ffffff 0%, #fff1f2 100%);
+  background: linear-gradient(135deg, #ffffff 0%, #eff4ff 100%);
   border: 1px solid var(--color-rose-200);
 }
 
 [data-theme="dark"] .transfer-banner-card {
-  background: linear-gradient(135deg, var(--bg-card) 0%, rgba(225, 29, 72, 0.12) 100%);
+  background: linear-gradient(135deg, var(--bg-card) 0%, rgba(59, 130, 246, 0.14) 100%);
 }
 
 /* --- LATENCY & INFRASTRUCTURE TESTER --- */
@@ -916,7 +916,7 @@
 .benchmark-fill-dp {
   height: 100%;
   width: 95%;
-  background: linear-gradient(90deg, var(--color-primary), #fb7185);
+  background: linear-gradient(90deg, var(--color-primary), #3b82f6);
   border-radius: var(--radius-full);
 }
 
@@ -1211,7 +1211,7 @@ dialog::backdrop {
   width: 58px;
   height: 58px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #e11d48 0%, #9f1239 100%);
+  background: linear-gradient(135deg, #014ef8 0%, #0039c7 100%);
   color: #ffffff;
   display: flex;
   align-items: center;
@@ -1288,7 +1288,7 @@ dialog::backdrop {
 }
 
 .chat-msg.user {
-  background: linear-gradient(135deg, #e11d48, #be123c);
+  background: linear-gradient(135deg, #014ef8, #0039c7);
   color: #ffffff;
   align-self: flex-end;
 }
@@ -1331,8 +1331,8 @@ dialog::backdrop {
 
 .toast-error {
   border-color: var(--color-rose);
-  background: var(--color-rose-50);
-  color: #9f1239;
+  background: #fef2f2;
+  color: #991b1b;
 }
 
 @keyframes toastIn {
@@ -1340,30 +1340,30 @@ dialog::backdrop {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Footer - Authoritative Executive Charcoal with Light Rose Accents */
+/* Footer - Authoritative Executive Charcoal with Cobalt Blue Accents */
 .site-footer {
-  background: #111827;
-  color: #d1d5db;
+  background: #0f172a;
+  color: #cbd5e1;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   padding: 5rem 0 2.25rem 0;
   position: relative;
 }
 
-.site-footer .logo-text span:first-child {
+.site-footer .logo-text > span:first-child {
   color: #ffffff;
 }
 
-.site-footer .logo-text span:last-child {
-  color: #fda4af;
+.site-footer .logo-text > span:last-child {
+  color: #93c5fd;
 }
 
 .site-footer p {
-  color: #9ca3af;
+  color: #94a3b8;
 }
 
 .site-footer .form-control {
-  background: #1f2937;
-  border-color: #374151;
+  background: #1e293b;
+  border-color: #334155;
   color: #ffffff;
 }
 
@@ -1388,12 +1388,12 @@ dialog::backdrop {
 }
 
 .footer-links a {
-  color: #9ca3af;
+  color: #94a3b8;
   font-size: 0.9rem;
 }
 
 .footer-links a:hover {
-  color: #fda4af;
+  color: #60a5fa;
 }
 
 .footer-bottom {
@@ -1403,13 +1403,13 @@ dialog::backdrop {
   padding-top: 2rem;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   font-size: 0.84rem;
-  color: #9ca3af;
+  color: #94a3b8;
   flex-wrap: wrap;
   gap: 1rem;
 }
 
 .footer-bottom a:hover {
-  color: #fda4af;
+  color: #60a5fa;
 }
 
 .payment-badges {
@@ -1417,6 +1417,171 @@ dialog::backdrop {
   align-items: center;
   gap: 0.75rem;
   font-size: 1.35rem;
+}
+
+/* ==================== IMAGE & BRAND STUDIO (CROP + FILTERS) ==================== */
+.studio-workspace {
+  display: grid;
+  grid-template-columns: 1.35fr 0.85fr;
+  gap: 2rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 1.75rem;
+  box-shadow: var(--shadow-md);
+}
+
+.studio-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.studio-tool-group {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.studio-canvas-stage {
+  position: relative;
+  min-height: 410px;
+  max-height: 520px;
+  background: repeating-conic-gradient(#f1f5f9 0% 25%, #ffffff 0% 50%) 50% / 20px 20px;
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 1rem;
+  transition: border-color var(--transition-fast);
+}
+
+[data-theme="dark"] .studio-canvas-stage {
+  background: repeating-conic-gradient(#111827 0% 25%, #182235 0% 50%) 50% / 20px 20px;
+}
+
+.studio-canvas-stage.drag-over {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px rgba(1, 78, 248, 0.12);
+}
+
+#studio-preview-canvas {
+  max-width: 100%;
+  max-height: 460px;
+  display: block;
+  border-radius: var(--radius-xs);
+  box-shadow: var(--shadow-sm);
+}
+
+.studio-crop-overlay {
+  position: absolute;
+  display: none;
+  background: rgba(15, 23, 42, 0.35);
+  pointer-events: auto;
+}
+
+.studio-crop-box {
+  position: absolute;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1px var(--color-primary), 0 0 0 9999px rgba(15, 23, 42, 0.45);
+  cursor: move;
+  touch-action: none;
+}
+
+.crop-handle {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: var(--color-primary);
+  border: 2px solid #ffffff;
+  border-radius: 3px;
+}
+
+.crop-handle.nw { top: -6px; left: -6px; cursor: nwse-resize; }
+.crop-handle.ne { top: -6px; right: -6px; cursor: nesw-resize; }
+.crop-handle.sw { bottom: -6px; left: -6px; cursor: nesw-resize; }
+.crop-handle.se { bottom: -6px; right: -6px; cursor: nwse-resize; }
+
+.studio-sample-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+
+.studio-sidebar {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.filter-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+.studio-preset-btn {
+  padding: 0.5rem 0.45rem;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.studio-preset-btn:hover,
+.studio-preset-btn.active {
+  border-color: var(--color-primary);
+  background: var(--color-rose-50);
+  color: var(--color-primary-dark);
+}
+
+.studio-sliders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.studio-range-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.studio-range-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.studio-range-input {
+  width: 100%;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+@media (max-width: 1024px) {
+  .studio-workspace {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Responsiveness */

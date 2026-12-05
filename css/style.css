@@ -1,50 +1,50 @@
 /* ==========================================================================
-   DP HOSTING & DOMAINS - CORE STYLESHEET & DESIGN SYSTEM
-   Professional White, Cool Grey & Light Rose Luxury Cloud Architecture
+   DPWEB HOSTING & DOMAINS - CORE STYLESHEET & DESIGN SYSTEM
+   Professional White, Cool Slate Grey & Cobalt Blue Enterprise Architecture
    ========================================================================== */
 
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 :root {
-  /* Brand Palettes - Rose, Charcoal & Grey Luxury System */
-  --color-primary: #e11d48;         /* Signature Rose Crimson */
-  --color-primary-dark: #be123c;    /* Deep Rose */
-  --color-primary-light: #fb7185;   /* Soft Rose */
-  --color-rose-50: #fff1f2;         /* Ultra Light Rose Surface */
-  --color-rose-100: #ffe4e6;        /* Blush Rose Tint */
-  --color-rose-200: #fecdd3;        /* Rose Border */
-  --color-secondary: #1f2937;       /* Executive Charcoal */
-  --color-purple: #9f1239;          /* Burgundy Accent */
+  /* Brand Palettes - Matching dpweb Cobalt Blue (#014ef8) & Charcoal (#1e1f1f) */
+  --color-primary: #014ef8;         /* Signature dpweb Cobalt Blue */
+  --color-primary-dark: #0039c7;    /* Deep Cobalt */
+  --color-primary-light: #3b82f6;   /* Bright Cobalt */
+  --color-rose-50: #eff4ff;         /* Ice Blue Tint Surface */
+  --color-rose-100: #dbe6fe;        /* Soft Blue Pill Tint */
+  --color-rose-200: #bfd3fe;        /* Crisp Blue Border */
+  --color-secondary: #1e1f1f;       /* Brand Charcoal */
+  --color-purple: #1d4ed8;          /* Royal Blue Accent */
   --color-emerald: #059669;         /* Trust Emerald */
   --color-amber: #d97706;           /* Rating Gold */
-  --color-rose: #e11d48;
+  --color-rose: #dc2626;            /* Alert Red */
 
-  /* Default Light Theme Tokens (White, Grey & Light Rose) */
+  /* Default Light Theme Tokens (Pure White, Cool Grey & Cobalt Blue) */
   --bg-body: #ffffff;
-  --bg-surface: #f8f9fb;            /* Crisp Light Grey Surface */
-  --bg-surface-alt: #f3f4f6;        /* Soft Cool Grey Section */
-  --bg-rose-tint: #fff5f6;          /* Delicate Light Rose Section */
+  --bg-surface: #f8fafc;            /* Crisp Light Slate Surface */
+  --bg-surface-alt: #f1f5f9;        /* Cool Grey Section */
+  --bg-rose-tint: #eff4ff;          /* Subtle Ice-Blue Section */
   --bg-card: #ffffff;
   --bg-card-hover: #ffffff;
   --bg-card-solid: #ffffff;
-  --bg-input: #f9fafb;
-  --bg-overlay: rgba(17, 24, 39, 0.55);
+  --bg-input: #f8fafc;
+  --bg-overlay: rgba(15, 23, 42, 0.55);
 
-  --text-primary: #111827;          /* Rich Charcoal Black */
-  --text-secondary: #4b5563;        /* Balanced Slate Grey */
-  --text-muted: #6b7280;            /* Muted Grey */
+  --text-primary: #0f172a;          /* Deep Slate Charcoal */
+  --text-secondary: #475569;        /* Balanced Slate Grey */
+  --text-muted: #64748b;            /* Muted Grey */
   --text-inverse: #ffffff;
 
-  --border-subtle: #e5e7eb;         /* Clean Grey Border */
-  --border-strong: #d1d5db;
-  --border-glow: #fda4af;           /* Light Rose Border */
-  --border-active: #e11d48;
+  --border-subtle: #e2e8f0;         /* Clean Slate Border */
+  --border-strong: #cbd5e1;
+  --border-glow: #93c5fd;           /* Soft Blue Border */
+  --border-active: #014ef8;
 
-  --shadow-sm: 0 1px 3px rgba(17, 24, 39, 0.05), 0 1px 2px rgba(17, 24, 39, 0.03);
-  --shadow-md: 0 10px 28px -5px rgba(17, 24, 39, 0.08), 0 4px 12px -4px rgba(17, 24, 39, 0.04);
-  --shadow-lg: 0 22px 50px -12px rgba(17, 24, 39, 0.14);
-  --shadow-glow: 0 14px 36px -6px rgba(225, 29, 72, 0.16);
-  --shadow-glow-purple: 0 12px 30px -6px rgba(190, 18, 60, 0.25);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --shadow-md: 0 10px 28px -5px rgba(15, 23, 42, 0.08), 0 4px 12px -4px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 22px 50px -12px rgba(15, 23, 42, 0.14);
+  --shadow-glow: 0 14px 36px -6px rgba(1, 78, 248, 0.18);
+  --shadow-glow-purple: 0 12px 30px -6px rgba(1, 78, 248, 0.28);
 
   --radius-xs: 6px;
   --radius-sm: 10px;
@@ -63,39 +63,39 @@
   --container-max: 1280px;
 }
 
-/* Optional Refined Dark Mode (Charcoal + Rose) */
+/* Optional Refined Dark Mode (Obsidian + Cobalt Blue) */
 [data-theme="dark"] {
-  --color-primary: #fb7185;
-  --color-primary-dark: #e11d48;
-  --color-rose-50: rgba(251, 113, 133, 0.1);
-  --color-rose-100: rgba(251, 113, 133, 0.16);
-  --color-rose-200: rgba(251, 113, 133, 0.3);
+  --color-primary: #3b82f6;
+  --color-primary-dark: #2563eb;
+  --color-rose-50: rgba(59, 130, 246, 0.12);
+  --color-rose-100: rgba(59, 130, 246, 0.2);
+  --color-rose-200: rgba(59, 130, 246, 0.35);
 
-  --bg-body: #0e1015;
-  --bg-surface: #151821;
-  --bg-surface-alt: #12151c;
-  --bg-rose-tint: #1b1318;
-  --bg-card: #181c26;
-  --bg-card-hover: #1e2330;
-  --bg-card-solid: #181c26;
-  --bg-input: #12151d;
-  --bg-overlay: rgba(8, 10, 14, 0.78);
+  --bg-body: #0b0f19;
+  --bg-surface: #111827;
+  --bg-surface-alt: #0f1624;
+  --bg-rose-tint: #10192b;
+  --bg-card: #151e30;
+  --bg-card-hover: #1b253b;
+  --bg-card-solid: #151e30;
+  --bg-input: #0f1624;
+  --bg-overlay: rgba(6, 9, 17, 0.8);
 
-  --text-primary: #f9fafb;
+  --text-primary: #f8fafc;
   --text-secondary: #cbd5e1;
   --text-muted: #94a3b8;
-  --text-inverse: #111827;
+  --text-inverse: #0f172a;
 
   --border-subtle: rgba(255, 255, 255, 0.09);
   --border-strong: rgba(255, 255, 255, 0.16);
-  --border-glow: rgba(251, 113, 133, 0.35);
-  --border-active: #fb7185;
+  --border-glow: rgba(59, 130, 246, 0.38);
+  --border-active: #3b82f6;
 
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
   --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 22px 50px rgba(0, 0, 0, 0.6);
-  --shadow-glow: 0 14px 36px rgba(251, 113, 133, 0.18);
-  --shadow-glow-purple: 0 12px 30px rgba(251, 113, 133, 0.25);
+  --shadow-glow: 0 14px 36px rgba(59, 130, 246, 0.2);
+  --shadow-glow-purple: 0 12px 30px rgba(59, 130, 246, 0.28);
 }
 
 /* Base Reset */
@@ -122,7 +122,7 @@ body {
   position: relative;
 }
 
-/* Subtle Ambient Blush Rose Glow */
+/* Subtle Ambient Cobalt Glow */
 body::before {
   content: '';
   position: fixed;
@@ -130,14 +130,14 @@ body::before {
   right: 8%;
   width: 55vw;
   height: 48vh;
-  background: radial-gradient(circle, rgba(251, 113, 133, 0.11) 0%, rgba(255, 228, 230, 0.22) 38%, transparent 72%);
+  background: radial-gradient(circle, rgba(1, 78, 248, 0.08) 0%, rgba(219, 230, 254, 0.28) 38%, transparent 72%);
   filter: blur(70px);
   pointer-events: none;
   z-index: -1;
 }
 
 [data-theme="dark"] body::before {
-  background: radial-gradient(circle, rgba(225, 29, 72, 0.12) 0%, rgba(159, 18, 57, 0.06) 40%, transparent 70%);
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.14) 0%, rgba(37, 99, 235, 0.06) 40%, transparent 70%);
 }
 
 /* Typography Defaults */
@@ -244,13 +244,13 @@ select:focus-visible {
 }
 
 .text-gradient {
-  background: linear-gradient(135deg, #111827 0%, #be123c 55%, #e11d48 100%);
+  background: linear-gradient(135deg, #0f172a 0%, #014ef8 60%, #2563eb 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 [data-theme="dark"] .text-gradient {
-  background: linear-gradient(135deg, #ffffff 0%, #fda4af 55%, #fb7185 100%);
+  background: linear-gradient(135deg, #ffffff 0%, #93c5fd 55%, #3b82f6 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -300,21 +300,21 @@ select:focus-visible {
 }
 
 .badge-hot {
-  background: #ffe4e6;
-  color: #be123c;
-  border: 1px solid #fda4af;
+  background: #dbe6fe;
+  color: #0039c7;
+  border: 1px solid #93c5fd;
 }
 
 [data-theme="dark"] .badge-hot {
-  background: rgba(244, 63, 94, 0.18);
-  color: #fda4af;
-  border-color: rgba(244, 63, 94, 0.35);
+  background: rgba(59, 130, 246, 0.2);
+  color: #93c5fd;
+  border-color: rgba(59, 130, 246, 0.35);
 }
 
 /* ==================== TOP CONCIERGE ANNOUNCEMENT BAR ==================== */
 .promo-topbar {
-  background: #111827;
-  color: #f9fafb;
+  background: #0f172a;
+  color: #f8fafc;
   font-size: 0.82rem;
   padding: 0.55rem 1rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -336,8 +336,8 @@ select:focus-visible {
 }
 
 .promo-pill {
-  background: var(--color-rose-100);
-  color: #9f1239;
+  background: #dbe6fe;
+  color: #0039c7;
   font-weight: 800;
   font-size: 0.7rem;
   padding: 0.15rem 0.55rem;
@@ -350,12 +350,12 @@ select:focus-visible {
   display: flex;
   align-items: center;
   gap: 1.25rem;
-  color: #d1d5db;
+  color: #cbd5e1;
   font-size: 0.8rem;
 }
 
 .promo-topbar-right strong {
-  color: #fda4af;
+  color: #93c5fd;
 }
 
 /* Buttons */
@@ -375,16 +375,16 @@ select:focus-visible {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
+  background: linear-gradient(135deg, #014ef8 0%, #0039c7 100%);
   color: #ffffff;
-  box-shadow: 0 4px 14px rgba(225, 29, 72, 0.28);
+  box-shadow: 0 4px 14px rgba(1, 78, 248, 0.25);
   border: 1px solid rgba(255, 255, 255, 0.15);
 }
 
 .btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 22px rgba(225, 29, 72, 0.38);
-  filter: brightness(1.05);
+  box-shadow: 0 8px 22px rgba(1, 78, 248, 0.36);
+  filter: brightness(1.06);
 }
 
 .btn-dark {
@@ -460,7 +460,7 @@ select:focus-visible {
 .form-control:focus {
   border-color: var(--color-primary);
   background: var(--bg-card);
-  box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.14);
+  box-shadow: 0 0 0 3px rgba(1, 78, 248, 0.14);
 }
 
 /* Editorial Cards */
@@ -535,12 +535,21 @@ select:focus-visible {
 .logo-icon-wrapper {
   width: 42px;
   height: 42px;
-  background: linear-gradient(135deg, #e11d48 0%, #9f1239 100%);
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
+  padding: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 14px rgba(225, 29, 72, 0.3);
+  box-shadow: var(--shadow-sm);
+  flex-shrink: 0;
+}
+
+.logo-icon-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .logo-text {
@@ -549,14 +558,15 @@ select:focus-visible {
   line-height: 1;
 }
 
-.logo-text span:first-child {
-  font-size: 1.3rem;
+.logo-text > span:first-child {
+  font-size: 1.35rem;
   font-weight: 800;
   color: var(--text-primary);
+  letter-spacing: -0.03em;
 }
 
-.logo-text span:last-child {
-  font-size: 0.65rem;
+.logo-text > span:last-child {
+  font-size: 0.62rem;
   letter-spacing: 0.14em;
   color: var(--color-primary);
   text-transform: uppercase;
@@ -685,16 +695,16 @@ select:focus-visible {
   padding: 0.5rem;
 }
 
-/* ==================== HERO SECTION (Hostinger + GoDaddy Clean Luxury) ==================== */
+/* ==================== HERO SECTION (Hostinger + GoDaddy Clean Enterprise) ==================== */
 .hero-section {
   position: relative;
   padding: 4rem 0 4.5rem 0;
-  background: linear-gradient(180deg, #ffffff 0%, #fff8f9 65%, #f8f9fb 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #f4f7ff 65%, #f8fafc 100%);
   overflow: hidden;
 }
 
 [data-theme="dark"] .hero-section {
-  background: linear-gradient(180deg, #0e1015 0%, #151218 100%);
+  background: linear-gradient(180deg, #0b0f19 0%, #101729 100%);
 }
 
 .hero-grid {
@@ -1135,10 +1145,40 @@ select:focus-visible {
     grid-template-columns: 1fr;
   }
 
+  .hero-cta-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .hero-cta-row .btn {
+    justify-content: center;
+  }
+
+  .domain-search-form {
+    flex-wrap: wrap;
+  }
+
+  .domain-input {
+    flex-basis: calc(100% - 42px);
+  }
+
+  .domain-tld-select,
+  .search-submit-btn {
+    flex: 1;
+  }
+
   #scroll-top-btn {
     bottom: 20px;
     left: 20px;
     width: 42px;
     height: 42px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
   }
 }

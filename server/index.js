@@ -373,6 +373,10 @@ app.use('/css', express.static(path.join(ROOT_DIR, 'css'), { maxAge: '1d' }));
 app.use('/js', express.static(path.join(ROOT_DIR, 'js'), { maxAge: '1d' }));
 app.use('/assets', express.static(path.join(ROOT_DIR, 'assets'), { maxAge: '7d' }));
 
+app.get('/favicon.ico', (req, res) => {
+  res.sendFile(path.join(ROOT_DIR, 'assets', 'images', 'favicon.png'));
+});
+
 app.get('/', (req, res) => {
   res.sendFile(path.join(ROOT_DIR, 'index.html'));
 });
