@@ -4,34 +4,25 @@
    ========================================================================== */
 
 const CartEngine = (() => {
-  // Exchange rates baseline (USD 1.0)
+  // Exchange rates baseline (USD 1.0) with thousand-separator formatting
+  const formatNum = (num, decimals = 2) => num.toLocaleString('en-US', {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals
+  });
+
   const CURRENCIES = {
-    USD: { symbol: '$', rate: 1.0, format: (val) => `$${val.toFixed(2)}` },
-    EUR: { symbol: '€', rate: 0.92, format: (val) => `€${(val * 0.92).toFixed(2)}` },
-    GBP: { symbol: '£', rate: 0.79, format: (val) => `£${(val * 0.79).toFixed(2)}` },
-    INR: { symbol: '₹', rate: 83.5, format: (val) => `₹${Math.round(val * 83.5)}` }
+    USD: { symbol: '$', rate: 1.0, format: (val) => `$${formatNum(val)}` },
+    EUR: { symbol: '€', rate: 0.92, format: (val) => `€${formatNum(val * 0.92)}` },
+    GBP: { symbol: '£', rate: 0.79, format: (val) => `£${formatNum(val * 0.79)}` },
+    INR: { symbol: '₹', rate: 83.5, format: (val) => `₹${Math.round(val * 83.5).toLocaleString('en-IN')}` },
+    CAD: { symbol: 'CA$', rate: 1.36, format: (val) => `CA$${formatNum(val * 1.36)}` },
+    AUD: { symbol: 'A$', rate: 1.53, format: (val) => `A$${formatNum(val * 1.53)}` },
+    AED: { symbol: 'AED ', rate: 3.67, format: (val) => `AED ${formatNum(val * 3.67)}` }
   };
 
   let currentCurrency = localStorage.getItem('dp_currency') || 'USD';
   let cartItems = JSON.parse(localStorage.getItem('dp_cart') || '[]');
   let appliedCoupon = null;
-
-  // Initial cart with a nice sample if empty or fresh
-  if (cartItems.length === 0 && !localStorage.getItem('dp_cart_initialized')) {
-    cartItems = [
-      {
-        id: 'domain-dpcloud-com',
-        type: 'domain',
-        name: 'myfirststartup.com',
-        billing: '1 Year Registration',
-        basePriceUSD: 9.99,
-        originalUSD: 14.99,
-        whoisPrivacy: true
-      }
-    ];
-    localStorage.setItem('dp_cart_initialized', 'true');
-    saveCart();
-  }
 
   function saveCart() {
     localStorage.setItem('dp_cart', JSON.stringify(cartItems));
@@ -64,7 +55,7 @@ const CartEngine = (() => {
       return;
     }
 
-    item.id = 'item-' + Date.now() + '-' + Math.random().toString(36).substr(2, 4);
+    item.id = 'item-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6);
     cartItems.push(item);
     saveCart();
     renderCart();
@@ -91,18 +82,38 @@ const CartEngine = (() => {
 
   function applyCoupon(code) {
     code = code.trim().toUpperCase();
+    if (!code) {
+      showToast('Please enter a coupon code.', 'warning');
+      return false;
+    }
+
     if (code === 'FREEDOMAIN') {
-      appliedCoupon = { code: 'FREEDOMAIN', discountPercent: 0, fixedOffUSD: 9.99, label: 'Free .com Domain Discount (-$9.99)' };
+      appliedCoupon = { code: 'FREEDOMAIN', discountPercent: 0, fixedOffUSD: 79.00, label: 'Free .com Concierge Domain (-$79.00)' };
       renderCart();
-      showToast('Coupon FREEDOMAIN applied! ($9.99 off)', 'success');
+      showToast('Coupon FREEDOMAIN applied! ($79.00 off)', 'success');
       return true;
-    } else if (code === 'DP50' || code === 'LAUNCH2026') {
-      appliedCoupon = { code: code, discountPercent: 20, fixedOffUSD: 0, label: 'Special Launch Promo (20% OFF)' };
+    } else if (code === 'SAVE30') {
+      appliedCoupon = { code: code, discountPercent: 30, fixedOffUSD: 0, label: 'Executive 30% OFF Privilege' };
       renderCart();
-      showToast('Promo code applied: 20% discount!', 'success');
+      showToast('Coupon SAVE30 applied: 30% executive discount!', 'success');
+      return true;
+    } else if (code === 'CONCIERGE500' || code === 'NEWCLIENT') {
+      appliedCoupon = { code: code, discountPercent: 0, fixedOffUSD: 500.00, label: 'Private Cloud Concierge Credit (-$500.00)' };
+      renderCart();
+      showToast(`Coupon ${code} applied: $500.00 concierge credit!`, 'success');
+      return true;
+    } else if (code === 'DPHOST10') {
+      appliedCoupon = { code: code, discountPercent: 10, fixedOffUSD: 0, label: 'VIP 10% Privilege' };
+      renderCart();
+      showToast('Coupon DPHOST10 applied: 10% discount!', 'success');
+      return true;
+    } else if (code === 'VIP20' || code === 'LAUNCH2026') {
+      appliedCoupon = { code: code, discountPercent: 20, fixedOffUSD: 0, label: 'Executive Launch Privilege (20% OFF)' };
+      renderCart();
+      showToast('Promo code applied: 20% off!', 'success');
       return true;
     } else {
-      showToast('Invalid promo code. Try "LAUNCH2026" or "FREEDOMAIN"', 'warning');
+      showToast('Invalid promo code. Try "CONCIERGE500", "VIP20", or "SAVE30"', 'error');
       return false;
     }
   }
@@ -120,7 +131,7 @@ const CartEngine = (() => {
     }
 
     const taxableUSD = Math.max(0, subtotalUSD - discountUSD);
-    const taxUSD = taxableUSD * 0.05; // 5% cloud regulatory tax
+    const taxUSD = taxableUSD * 0.05; // 5% cloud regulatory infrastructure tax
     const totalUSD = taxableUSD + taxUSD;
 
     return {
@@ -156,6 +167,7 @@ const CartEngine = (() => {
       cartList.innerHTML = '';
       if (emptyState) emptyState.style.display = 'block';
       if (footer) footer.style.display = 'none';
+      updateCartBadge();
       return;
     }
 
@@ -229,7 +241,7 @@ const CartEngine = (() => {
     }
   }
 
-  // Toast Helper
+  // Toast System
   function showToast(message, type = 'info') {
     let container = document.querySelector('.toast-container');
     if (!container) {
@@ -240,7 +252,7 @@ const CartEngine = (() => {
 
     const toast = document.createElement('div');
     toast.className = `toast toast-${type}`;
-    const icon = type === 'success' ? '✅' : type === 'warning' ? '⚠️' : 'ℹ️';
+    const icon = type === 'success' ? '✅' : type === 'warning' ? '⚠️' : type === 'error' ? '❌' : 'ℹ️';
     toast.innerHTML = `<span>${icon}</span> <span>${message}</span>`;
 
     container.appendChild(toast);
@@ -250,7 +262,7 @@ const CartEngine = (() => {
       toast.style.transform = 'translateY(10px)';
       toast.style.transition = 'all 0.3s ease';
       setTimeout(() => toast.remove(), 300);
-    }, 3200);
+    }, 3400);
   }
 
   return {

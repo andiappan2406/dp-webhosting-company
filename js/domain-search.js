@@ -4,26 +4,36 @@
    ========================================================================== */
 
 const DomainSearchEngine = (() => {
-  // TLD Database with competitive registrar pricing
+  // Comprehensive TLD Database with White-Glove Concierge Registry & Hardware Lock Pricing
   const TLD_DATA = {
-    '.com': { reg: 9.99, renew: 14.99, tag: 'Most Popular', category: 'popular' },
-    '.ai': { reg: 49.99, renew: 59.99, tag: 'Hot Trend', category: 'tech' },
-    '.io': { reg: 29.99, renew: 34.99, tag: 'Developer Pick', category: 'tech' },
-    '.net': { reg: 11.99, renew: 15.99, tag: 'Established', category: 'popular' },
-    '.org': { reg: 12.99, renew: 16.99, tag: 'Trusted Org', category: 'popular' },
-    '.cloud': { reg: 4.99, renew: 16.99, tag: '70% OFF Promo', category: 'tech' },
-    '.tech': { reg: 3.99, renew: 19.99, tag: '80% OFF', category: 'tech' },
-    '.store': { reg: 2.99, renew: 24.99, tag: 'Best for Retail', category: 'ecommerce' },
-    '.shop': { reg: 3.49, renew: 26.99, tag: 'Sale Promo', category: 'ecommerce' },
-    '.co': { reg: 8.99, renew: 24.99, tag: 'Startups', category: 'business' },
-    '.xyz': { reg: 1.99, renew: 12.99, tag: 'Super Deal', category: 'popular' },
-    '.dev': { reg: 14.99, renew: 18.99, tag: 'Google SSL Built-in', category: 'tech' }
+    '.com': { reg: 79.00, renew: 99.00, tag: 'Executive Flagship', category: 'popular' },
+    '.ai': { reg: 349.00, renew: 429.00, tag: 'Enterprise AI', category: 'tech' },
+    '.io': { reg: 189.00, renew: 229.00, tag: 'SaaS Standard', category: 'tech' },
+    '.inc': { reg: 2499.00, renew: 2499.00, tag: 'Corporate Prestige', category: 'business' },
+    '.luxury': { reg: 999.00, renew: 999.00, tag: 'Signature Luxury', category: 'business' },
+    '.vip': { reg: 299.00, renew: 349.00, tag: 'Private Tier', category: 'business' },
+    '.net': { reg: 89.00, renew: 109.00, tag: 'Global Backbone', category: 'popular' },
+    '.org': { reg: 89.00, renew: 109.00, tag: 'Institution Grade', category: 'popular' },
+    '.cloud': { reg: 129.00, renew: 169.00, tag: 'Managed Cloud', category: 'tech' },
+    '.tech': { reg: 149.00, renew: 199.00, tag: 'Enterprise Tech', category: 'tech' },
+    '.dev': { reg: 119.00, renew: 149.00, tag: 'HSTS Security Built-in', category: 'tech' },
+    '.app': { reg: 129.00, renew: 159.00, tag: 'HTTPS Enforced', category: 'tech' },
+    '.store': { reg: 149.00, renew: 199.00, tag: 'Luxury Retail', category: 'ecommerce' },
+    '.shop': { reg: 149.00, renew: 199.00, tag: 'Flagship Commerce', category: 'ecommerce' },
+    '.co': { reg: 149.00, renew: 189.00, tag: 'Venture Capital', category: 'business' },
+    '.agency': { reg: 199.00, renew: 249.00, tag: 'Elite Agencies', category: 'business' },
+    '.studio': { reg: 159.00, renew: 199.00, tag: 'Boutique Studios', category: 'business' },
+    '.digital': { reg: 149.00, renew: 189.00, tag: 'Digital Advisory', category: 'tech' },
+    '.online': { reg: 99.00, renew: 129.00, tag: 'Global Presence', category: 'popular' },
+    '.eu': { reg: 99.00, renew: 129.00, tag: 'European Sovereign', category: 'business' }
   };
 
-  // Known high-profile reserved/taken domains for realistic test results
+  // Known reserved & global trademarks for realistic registry query simulation
   const RESERVED_NAMES = [
     'google', 'apple', 'facebook', 'amazon', 'microsoft', 'netflix', 'twitter', 
-    'meta', 'uber', 'airbnb', 'stripe', 'openai', 'github', 'dp', 'dphost', 'hosting'
+    'meta', 'uber', 'airbnb', 'stripe', 'openai', 'github', 'dp', 'dphost', 
+    'hosting', 'youtube', 'instagram', 'tiktok', 'shopify', 'wordpress', 'wix', 
+    'squarespace', 'godaddy', 'namecheap', 'cloudflare', 'vercel', 'netlify'
   ];
 
   function init() {
@@ -80,7 +90,7 @@ const DomainSearchEngine = (() => {
 
   function cleanDomainInput(raw) {
     let clean = raw.trim().toLowerCase();
-    // remove http, https, www, spaces
+    // Remove protocol, www, slashes and unwanted characters
     clean = clean.replace(/^(https?:\/\/)?(www\.)?/, '');
     clean = clean.replace(/[^a-z0-9\-\.]/g, '');
     return clean;
@@ -101,7 +111,7 @@ const DomainSearchEngine = (() => {
     let query = cleanDomainInput(input.value);
     let selectedTld = tldSelect ? tldSelect.value : '.com';
 
-    // If user already typed an extension like 'mysite.io'
+    // Check if user entered an explicit extension like 'mysite.io'
     let namePart = query;
     let extPart = selectedTld;
 
@@ -116,22 +126,22 @@ const DomainSearchEngine = (() => {
     }
 
     if (!namePart) {
-      CartEngine.showToast('Invalid domain name query', 'warning');
+      CartEngine.showToast('Please enter a valid domain name label', 'warning');
       return;
     }
 
-    // Show loading spinner on button
+    // Show loading state
     if (submitBtn) {
       submitBtn.innerHTML = `
         <svg class="animate-spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="12" cy="12" r="10" stroke-dasharray="32" stroke-linecap="round"></circle>
         </svg>
-        <span>Checking...</span>
+        <span>Checking Registry...</span>
       `;
       submitBtn.disabled = true;
     }
 
-    // Simulated DNS Lookup delay (350ms)
+    // Simulated DNS Anycast check latency (360ms)
     setTimeout(() => {
       if (submitBtn) {
         submitBtn.innerHTML = `
@@ -139,7 +149,7 @@ const DomainSearchEngine = (() => {
             <circle cx="11" cy="11" r="8"></circle>
             <path d="m21 21-4.35-4.35"></path>
           </svg>
-          <span>Search</span>
+          <span>Search Domain</span>
         `;
         submitBtn.disabled = false;
       }
@@ -149,12 +159,12 @@ const DomainSearchEngine = (() => {
         resultsPanel.classList.add('active');
         resultsPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
-    }, 380);
+    }, 360);
   }
 
   function displaySearchResults(namePart, extPart) {
     const fullDomain = namePart + extPart;
-    const isTaken = RESERVED_NAMES.includes(namePart) && (extPart === '.com' || extPart === '.net' || extPart === '.org');
+    const isTaken = RESERVED_NAMES.includes(namePart) && (extPart === '.com' || extPart === '.net' || extPart === '.org' || extPart === '.ai');
     const tldInfo = TLD_DATA[extPart] || { reg: 12.99, renew: 16.99 };
 
     const mainResultEl = document.getElementById('main-search-result');
@@ -168,15 +178,15 @@ const DomainSearchEngine = (() => {
         <div>
           <div class="result-domain-name">
             <span>❌</span> <span>${fullDomain}</span>
-            <span class="badge badge-hot">Already Registered</span>
+            <span class="badge badge-hot">Unavailable / Taken</span>
           </div>
           <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">
-            This domain is currently taken by another entity. Browse smart alternatives below or request our domain broker.
+            This domain is currently owned. You can submit an anonymous broker acquisition request or grab an alternative below.
           </p>
         </div>
         <div class="result-pricing-box">
           <button class="btn btn-secondary btn-sm" onclick="DomainSearchEngine.openBrokerInquiry('${fullDomain}')">
-            Broker Inquiry
+            Broker Acquisition
           </button>
         </div>
       `;
@@ -189,7 +199,7 @@ const DomainSearchEngine = (() => {
             <span class="badge badge-success">Available for Instant Registration</span>
           </div>
           <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">
-            Includes Free WHOIS Privacy Guard, Anycast DNS management, and 24/7 propagation lock.
+            Includes Lifetime Free WHOIS Privacy Guard, Tier IV Anycast DNS, and DNSSEC protection.
           </p>
         </div>
         <div class="result-pricing-box">
@@ -212,17 +222,19 @@ const DomainSearchEngine = (() => {
 
     // Generate intelligent alternatives
     if (suggestionsGrid) {
-      const alternatives = [
-        { name: `${namePart}.ai`, tld: '.ai', tag: 'AI Pick' },
-        { name: `${namePart}.io`, tld: '.io', tag: 'Tech' },
-        { name: `get${namePart}.com`, tld: '.com', tag: 'Alternative' },
-        { name: `${namePart}.cloud`, tld: '.cloud', tag: '70% OFF' },
-        { name: `${namePart}.tech`, tld: '.tech', tag: 'Super Saver' },
-        { name: `${namePart}hq.com`, tld: '.com', tag: 'Brandable' }
+      const candidates = [
+        { name: `${namePart}.ai`, tld: '.ai', tag: 'Enterprise AI' },
+        { name: `${namePart}.io`, tld: '.io', tag: 'SaaS Standard' },
+        { name: `${namePart}.inc`, tld: '.inc', tag: 'Corporate Prestige' },
+        { name: `${namePart}.luxury`, tld: '.luxury', tag: 'Signature Brand' },
+        { name: `${namePart}.cloud`, tld: '.cloud', tag: 'Managed Cloud' },
+        { name: `${namePart}.vip`, tld: '.vip', tag: 'Private Tier' },
+        { name: `${namePart}hq.com`, tld: '.com', tag: 'Corporate HQ' },
+        { name: `${namePart}.co`, tld: '.co', tag: 'Venture Capital' }
       ].filter(item => item.name !== fullDomain);
 
-      suggestionsGrid.innerHTML = alternatives.map(alt => {
-        const info = TLD_DATA[alt.tld] || { reg: 9.99, renew: 14.99 };
+      suggestionsGrid.innerHTML = candidates.map(alt => {
+        const info = TLD_DATA[alt.tld] || { reg: 79.00, renew: 99.00 };
         return `
           <div class="suggestion-card">
             <div>
@@ -262,7 +274,7 @@ const DomainSearchEngine = (() => {
   }
 
   function openBrokerInquiry(domain) {
-    CartEngine.showToast(`Broker inquiry initiated for ${domain}. Our VIP team will contact you.`, 'info');
+    CartEngine.showToast(`Broker inquiry initiated for ${domain}. Our senior acquisition team will reach out.`, 'info');
   }
 
   function renderTldTable(category = 'all') {
@@ -284,7 +296,7 @@ const DomainSearchEngine = (() => {
           <span style="font-weight:700; color:var(--text-primary);" data-usd="${data.reg}">
             ${CartEngine.formatPrice(data.reg)}
           </span>
-          <span style="font-size:0.75rem; color:var(--text-muted);">/yr</span>
+          <span style="font-size:0.75rem; color:var(--text-muted);">/1st yr</span>
         </td>
         <td>
           <span style="color:var(--text-secondary);" data-usd="${data.renew}">
@@ -293,7 +305,7 @@ const DomainSearchEngine = (() => {
           <span style="font-size:0.75rem; color:var(--text-muted);">/yr</span>
         </td>
         <td>
-          <span class="badge badge-success">Free Included</span>
+          <span class="badge badge-success">Free Guard Included</span>
         </td>
         <td>
           <button class="btn btn-primary btn-sm" onclick="DomainSearchEngine.quickRegisterTld('${tld}', ${data.reg})">
@@ -309,8 +321,8 @@ const DomainSearchEngine = (() => {
     const tldSelect = document.getElementById('domain-tld-select');
 
     if (tldSelect) tldSelect.value = tld;
-    if (searchInput && !searchInput.value) {
-      searchInput.value = 'mybrand';
+    if (searchInput && !searchInput.value.trim()) {
+      searchInput.value = 'cloudventures';
     }
     performSearch();
     window.scrollTo({ top: 120, behavior: 'smooth' });
@@ -319,40 +331,58 @@ const DomainSearchEngine = (() => {
   function handleTransferCheck() {
     const transferInput = document.getElementById('transfer-domain-input');
     const statusBox = document.getElementById('transfer-status-result');
+    const submitBtn = document.querySelector('#transfer-check-form button[type="submit"]');
 
     if (!transferInput || !transferInput.value.trim()) {
-      CartEngine.showToast('Please enter domain to transfer', 'warning');
+      CartEngine.showToast('Please enter a domain name to transfer', 'warning');
       return;
     }
 
     const domain = cleanDomainInput(transferInput.value);
-    if (statusBox) {
-      statusBox.style.display = 'block';
-      statusBox.innerHTML = `
-        <div style="padding:1rem; background:rgba(0,210,255,0.08); border:1px solid var(--border-glow); border-radius:var(--radius-sm); margin-top:1rem;">
-          <div style="font-weight:700; color:var(--color-primary); margin-bottom:4px;">
-            ✓ ${domain} is eligible for instant transfer to DP Host!
-          </div>
-          <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:10px;">
-            Transfer includes +1 free year renewal, zero downtime seamless migration, and free WHOIS privacy.
-          </p>
-          <div style="display:flex; gap:0.5rem; align-items:center;">
-            <input type="text" class="form-control" placeholder="Enter EPP / Auth Code" style="max-width:220px; font-size:0.85rem; padding:0.5rem 0.75rem;">
-            <button class="btn btn-primary btn-sm" onclick="DomainSearchEngine.addTransferToCart('${domain}')">
-              Transfer for $9.99
-            </button>
-          </div>
-        </div>
-      `;
+    if (!domain.includes('.')) {
+      CartEngine.showToast('Please include extension (e.g. yoursite.com)', 'warning');
+      return;
     }
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Checking Registry...';
+    }
+
+    setTimeout(() => {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Check Transfer Eligibility';
+      }
+
+      if (statusBox) {
+        statusBox.style.display = 'block';
+        statusBox.innerHTML = `
+          <div style="padding:1.25rem; background:var(--color-rose-50); border:1px solid var(--color-rose-200); border-radius:var(--radius-sm); margin-top:1.25rem;">
+            <div style="font-weight:700; color:var(--color-primary-dark); font-size:1.05rem; margin-bottom:6px;">
+              ✓ <strong>${domain}</strong> is eligible for immediate White-Glove Transfer to DP Host!
+            </div>
+            <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:12px; line-height:1.5;">
+              Zero downtime concierge migration guaranteed. Includes +1 complimentary extension year, Hardware Registry Lock, and permanent WHOIS vault protection.
+            </p>
+            <div style="display:flex; gap:0.6rem; align-items:center; flex-wrap:wrap;">
+              <input type="text" class="form-control" placeholder="EPP / Authorization Code (optional now)" style="max-width:260px; font-size:0.85rem; padding:0.5rem 0.75rem;">
+              <button class="btn btn-primary btn-sm" onclick="DomainSearchEngine.addTransferToCart('${domain}')">
+                Concierge Transfer for ${CartEngine.formatPrice(79.00)}
+              </button>
+            </div>
+          </div>
+        `;
+      }
+    }, 450);
   }
 
   function addTransferToCart(domain) {
     CartEngine.addItem({
       type: 'domain',
-      name: `${domain} (Transfer)`,
-      billing: 'Transfer + 1 Year Extension',
-      basePriceUSD: 9.99,
+      name: `${domain} (Concierge Transfer)`,
+      billing: 'White-Glove Transfer + 1 Year Extension',
+      basePriceUSD: 79.00,
       whoisPrivacy: true
     });
   }

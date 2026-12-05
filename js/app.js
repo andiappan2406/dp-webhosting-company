@@ -1,6 +1,7 @@
 /* ==========================================================================
    DP HOSTING & DOMAINS - CORE APPLICATION LOGIC
-   Theme switcher, Billing Toggle, Ping Simulator, Modals, Support Chat
+   Theme switcher, Billing Toggle, Ping Simulator, Modals, Support Chat,
+   Scroll-To-Top, Stat Counters, Intersection Observer
    ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -11,7 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
   CartEngine.renderCart();
   CartEngine.updateAllPricesOnPage();
 
-  // Initialize Components
+  // Initialize Interactive Components
   initThemeToggle();
   initCurrencySelector();
   initBillingCycleSwitcher();
@@ -21,26 +22,32 @@ document.addEventListener('DOMContentLoaded', () => {
   initSupportChat();
   initMobileNav();
   initCouponForm();
+
+  // Modern UI & Performance Enhancements
+  initScrollEffects();
+  initScrollTopButton();
+  initIntersectionAnimations();
+  initCounterAnimations();
 });
 
-/* --- THEME TOGGLE (Dark / Light) --- */
+/* --- THEME TOGGLE (Light Rose/White Default & Charcoal Dark) --- */
 function initThemeToggle() {
   const themeToggleBtn = document.getElementById('theme-toggle-btn');
   const themeIcon = document.getElementById('theme-toggle-icon');
 
-  // Stored preference or default dark
-  const savedTheme = localStorage.getItem('dp_theme') || 'dark';
+  // Default to crisp White / Grey / Light Rose theme
+  const savedTheme = localStorage.getItem('dp_theme_v2') || 'light';
   document.documentElement.setAttribute('data-theme', savedTheme);
   updateThemeIcon(savedTheme);
 
   if (themeToggleBtn) {
     themeToggleBtn.addEventListener('click', () => {
-      const current = document.documentElement.getAttribute('data-theme') || 'dark';
+      const current = document.documentElement.getAttribute('data-theme') || 'light';
       const nextTheme = current === 'dark' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', nextTheme);
-      localStorage.setItem('dp_theme', nextTheme);
+      localStorage.setItem('dp_theme_v2', nextTheme);
       updateThemeIcon(nextTheme);
-      CartEngine.showToast(`Switched to ${nextTheme} mode`, 'info');
+      CartEngine.showToast(`Switched to ${nextTheme === 'light' ? 'White & Rose' : 'Charcoal'} theme`, 'info');
     });
   }
 
@@ -77,7 +84,11 @@ function initCurrencySelector() {
     select.value = CartEngine.getCurrency();
     select.addEventListener('change', (e) => {
       CartEngine.setCurrency(e.target.value);
-      CartEngine.showToast(`Currency changed to ${e.target.value}`, 'info');
+      updatePlanPricesUI();
+      DomainSearchEngine.renderTldTable(
+        document.querySelector('.tld-filter-btn.active')?.getAttribute('data-category') || 'all'
+      );
+      CartEngine.showToast(`Currency converted to ${e.target.value}`, 'info');
     });
   });
 }
@@ -86,10 +97,38 @@ function initCurrencySelector() {
 let activeBillingCycle = 'annual'; // 'monthly' | 'annual'
 
 const PLAN_PRICES = {
-  starter: { monthly: 3.99, annual: 2.99, name: 'Starter Cloud' },
-  business: { monthly: 9.99, annual: 6.99, name: 'Business Cloud Pro' },
-  vps: { monthly: 24.99, annual: 18.99, name: 'Turbo VPS Cloud' },
-  enterprise: { monthly: 79.99, annual: 59.99, name: 'Enterprise Cluster' }
+  starter: {
+    monthly: 189.00,
+    annual: 149.00,
+    oldPrice: 249.00,
+    saveAnnual: 'Save 40%',
+    saveMonthly: 'Save 24%',
+    name: 'Boutique Cloud'
+  },
+  business: {
+    monthly: 499.00,
+    annual: 399.00,
+    oldPrice: 649.00,
+    saveAnnual: 'Save 38%',
+    saveMonthly: 'Save 23%',
+    name: 'Executive Cloud Pro'
+  },
+  vps: {
+    monthly: 1099.00,
+    annual: 899.00,
+    oldPrice: 1399.00,
+    saveAnnual: 'Save 36%',
+    saveMonthly: 'Save 21%',
+    name: 'Dedicated Hyper-VPS'
+  },
+  enterprise: {
+    monthly: 2999.00,
+    annual: 2499.00,
+    oldPrice: 3799.00,
+    saveAnnual: 'Save 34%',
+    saveMonthly: 'Save 21%',
+    name: 'Sovereign Enterprise'
+  }
 };
 
 function initBillingCycleSwitcher() {
@@ -108,8 +147,11 @@ function initBillingCycleSwitcher() {
 function updatePlanPricesUI() {
   Object.keys(PLAN_PRICES).forEach(key => {
     const el = document.getElementById(`price-${key}`);
+    const oldEl = document.getElementById(`old-price-${key}`);
+    const saveEl = document.getElementById(`save-chip-${key}`);
     const badgeEl = document.getElementById(`badge-${key}`);
     const cycleEl = document.getElementById(`cycle-${key}`);
+    const renewEl = document.getElementById(`renew-${key}`);
     const priceData = PLAN_PRICES[key];
     const amount = activeBillingCycle === 'annual' ? priceData.annual : priceData.monthly;
 
@@ -117,11 +159,27 @@ function updatePlanPricesUI() {
       el.setAttribute('data-usd', amount);
       el.textContent = CartEngine.formatPrice(amount);
     }
+    if (oldEl) {
+      oldEl.setAttribute('data-usd', priceData.oldPrice);
+      oldEl.textContent = CartEngine.formatPrice(priceData.oldPrice);
+    }
+    if (saveEl) {
+      saveEl.textContent = activeBillingCycle === 'annual' ? priceData.saveAnnual : priceData.saveMonthly;
+    }
     if (cycleEl) {
       cycleEl.textContent = activeBillingCycle === 'annual' ? '/mo (billed annually)' : '/mo (billed monthly)';
     }
+    if (renewEl) {
+      renewEl.textContent = activeBillingCycle === 'annual'
+        ? `Renews at ${CartEngine.formatPrice(priceData.monthly)}/mo`
+        : 'Flexible month-to-month concierge retainer';
+    }
     if (badgeEl) {
-      badgeEl.textContent = activeBillingCycle === 'annual' ? 'Save 25% + Free Domain' : 'Monthly Flexible';
+      if (key === 'business') {
+        badgeEl.textContent = activeBillingCycle === 'annual' ? 'Free .COM + Dedicated Engineer' : 'Priority Concierge';
+      } else {
+        badgeEl.textContent = activeBillingCycle === 'annual' ? 'Annual Privilege + Free Domain' : 'Monthly Retainer';
+      }
     }
   });
 }
@@ -143,7 +201,7 @@ function selectHostingPlan(planKey) {
   });
 
   if (isAnnual) {
-    CartEngine.showToast('Annual plan includes 1 Year Free .com Domain! Add your domain to claim.', 'success');
+    CartEngine.showToast('Annual plan includes 1 Year Free .com Domain! Claim by searching above.', 'success');
   }
 }
 
@@ -163,7 +221,6 @@ function initLatencySimulator() {
   const locationBtns = document.querySelectorAll('.location-btn');
   const activeDcName = document.getElementById('active-dc-name');
   const activeDcRegion = document.getElementById('active-dc-region');
-  const activeDcIp = document.getElementById('active-dc-ip');
   const activeDcTier = document.getElementById('active-dc-tier');
   const activeDcUptime = document.getElementById('active-dc-uptime');
   const livePingVal = document.getElementById('live-ping-val');
@@ -178,7 +235,6 @@ function initLatencySimulator() {
       if (dc) {
         if (activeDcName) activeDcName.textContent = dc.name;
         if (activeDcRegion) activeDcRegion.textContent = dc.region;
-        if (activeDcIp) activeDcIp.textContent = dc.ip;
         if (activeDcTier) activeDcTier.textContent = dc.tier;
         if (activeDcUptime) activeDcUptime.textContent = dc.uptime;
 
@@ -197,7 +253,6 @@ function simulateLivePing(basePing, el) {
 
   function updatePing() {
     if (!el) return;
-    // Jitter of -2 to +3 ms
     const jitter = Math.floor(Math.random() * 5) - 2;
     const current = Math.max(8, basePing + jitter);
     el.textContent = `${current} ms`;
@@ -267,7 +322,6 @@ function initModals() {
     closeCheckoutBtn.addEventListener('click', () => checkoutModal.close());
   }
 
-  // Handle checkout submit
   const checkoutForm = document.getElementById('checkout-form');
   if (checkoutForm) {
     checkoutForm.addEventListener('submit', (e) => {
@@ -284,7 +338,7 @@ function openCheckoutModal() {
 
   const totals = CartEngine.getCartTotals();
   if (totals.count === 0) {
-    CartEngine.showToast('Your cart is empty. Please add a domain or hosting plan.', 'warning');
+    CartEngine.showToast('Your cart is empty. Please add a domain or hosting plan first.', 'warning');
     return;
   }
 
@@ -293,7 +347,7 @@ function openCheckoutModal() {
       <div style="background:var(--bg-input); padding:1rem; border-radius:var(--radius-sm); border:1px solid var(--border-subtle); margin-bottom:1.5rem;">
         <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
           <span>Items in Order:</span>
-          <strong>${totals.count}</strong>
+          <strong>${totals.count} service${totals.count > 1 ? 's' : ''}</strong>
         </div>
         <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
           <span>Subtotal:</span>
@@ -326,7 +380,7 @@ function handleCheckoutSubmission() {
       <svg class="animate-spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <circle cx="12" cy="12" r="10" stroke-dasharray="32" stroke-linecap="round"></circle>
       </svg>
-      Processing Payment...
+      Provisioning Cloud Infrastructure...
     `;
   }
 
@@ -353,20 +407,20 @@ function showSuccessOrderModal(orderId) {
   }
 
   modal.innerHTML = `
-    <div style="text-align:center; padding:1rem 0;">
-      <div style="font-size:3.5rem; margin-bottom:1rem;">🎉</div>
-      <h2 style="font-size:1.8rem; margin-bottom:0.5rem;">Order Successfully Placed!</h2>
-      <p style="color:var(--text-secondary); margin-bottom:1.5rem;">
-        Your high-performance services have been automatically provisioned on DP Cloud.
+    <div style="text-align:center; padding:1.25rem 0;">
+      <div style="font-size:3.5rem; margin-bottom:0.75rem;">🎉</div>
+      <h2 style="font-size:1.8rem; margin-bottom:0.5rem;">Infrastructure Provisioned!</h2>
+      <p style="color:var(--text-secondary); margin-bottom:1.5rem; font-size:0.95rem;">
+        Your high-performance services have been automatically activated across the DP global edge cloud.
       </p>
-      <div style="background:var(--bg-input); padding:1rem; border-radius:var(--radius-sm); border:1px solid var(--border-subtle); margin-bottom:1.5rem; text-align:left; font-size:0.9rem;">
-        <div><strong>Order Reference:</strong> #${orderId}</div>
-        <div><strong>Status:</strong> <span style="color:var(--color-emerald); font-weight:700;">Active & Provisioned</span></div>
-        <div><strong>Nameservers:</strong> ns1.dphost.com / ns2.dphost.com</div>
-        <div><strong>cPanel / Client URL:</strong> https://cpanel.dphost.com</div>
+      <div style="background:var(--bg-input); padding:1.25rem; border-radius:var(--radius-sm); border:1px solid var(--border-subtle); margin-bottom:1.75rem; text-align:left; font-size:0.9rem; line-height:1.7;">
+        <div><strong>Order Reference:</strong> <span style="font-family:var(--font-mono); color:var(--color-primary);">#${orderId}</span></div>
+        <div><strong>Status:</strong> <span style="color:var(--color-emerald); font-weight:700;">Active & Online (99.99% SLA)</span></div>
+        <div><strong>Global Nameservers:</strong> <code style="font-size:0.8rem; background:var(--bg-surface-alt); border:1px solid var(--border-subtle); padding:2px 6px; border-radius:4px;">ns1.dphost.com</code> / <code style="font-size:0.8rem; background:var(--bg-surface-alt); border:1px solid var(--border-subtle); padding:2px 6px; border-radius:4px;">ns2.dphost.com</code></div>
+        <div><strong>Control Panel URL:</strong> <a href="#" style="color:var(--color-primary); text-decoration:underline;">https://cpanel.dphost.com</a></div>
       </div>
       <button class="btn btn-primary" onclick="document.getElementById('order-success-modal').close()">
-        Access Client Dashboard
+        Access Client Control Panel
       </button>
     </div>
   `;
@@ -409,7 +463,7 @@ function initSupportChat() {
       setTimeout(() => {
         const reply = generateSupportBotReply(text);
         appendChatMessage(reply, 'bot');
-      }, 700);
+      }, 600);
     });
   }
 
@@ -424,21 +478,24 @@ function initSupportChat() {
   function generateSupportBotReply(userMsg) {
     const q = userMsg.toLowerCase();
     if (q.includes('domain') || q.includes('tld')) {
-      return "You can instantly register popular TLDs like .com ($9.99), .ai ($49.99), or .io with free WHOIS privacy! Use our search bar at the top.";
+      return "You can instantly register executive extensions like .com ($79/yr), .io ($189/yr), .ai ($349/yr), or .inc ($2,499/yr) with Hardware Registry Lock and permanent WHOIS Vault privacy.";
     }
     if (q.includes('wordpress') || q.includes('wp')) {
-      return "Yes! All DP Hosting plans come with 1-click WordPress installation, automatic updates, and LiteSpeed Cache for sub-second speeds.";
+      return "Our Concierge Managed WordPress and Boutique Cloud plans ($149/mo+) include dedicated NVMe nodes, staging sandboxes, Redis edge caching, and 24/7 senior engineer care.";
     }
     if (q.includes('transfer') || q.includes('migrate')) {
-      return "We offer 100% free website migration with zero downtime! Just provide your current cPanel or server credentials and our team handles it within 2 hours.";
+      return "We provide 100% white-glove concierge migrations with zero downtime. Our senior systems architects handle DNS cutover, databases, and SSL seamlessly.";
     }
     if (q.includes('refund') || q.includes('money')) {
-      return "All our web hosting plans are covered by our unconditional 30-day money-back guarantee. Zero risk!";
+      return "Every private cloud hosting plan includes a 30-day unconditional satisfaction guarantee and a financially backed 99.999% uptime SLA.";
     }
     if (q.includes('speed') || q.includes('litespeed') || q.includes('server')) {
-      return "Our servers run AMD EPYC NVMe drives, LiteSpeed Enterprise web servers, and Anycast DNS across 6 global data centers.";
+      return "Our sovereign clusters run PCIe 5.0 NVMe RAID-10 storage, dedicated AMD EPYC 9004 CPUs, LiteSpeed Enterprise, and 150+ Anycast edge PoPs worldwide.";
     }
-    return "Thanks for asking! DP Host provides 24/7/365 priority engineer support. Would you like to select a hosting plan or search for a domain?";
+    if (q.includes('vps') || q.includes('root') || q.includes('dedicated') || q.includes('price')) {
+      return "Our Dedicated Hyper-VPS starts at $899/mo and Sovereign Enterprise Clusters at $2,499/mo, including dedicated Slack engineering channels and 15-minute SLA response.";
+    }
+    return "Welcome to DP Host Concierge! Our senior cloud architects are available 24/7/365. Would you like help sizing a private cloud cluster or acquiring a premium domain?";
   }
 }
 
@@ -452,10 +509,154 @@ function initMobileNav() {
       navLinks.classList.toggle('active');
     });
 
-    // Close menu when link is clicked
     const links = navLinks.querySelectorAll('a');
     links.forEach(l => {
       l.addEventListener('click', () => navLinks.classList.remove('active'));
     });
+  }
+}
+
+/* --- NAVBAR SCROLL STATE & ACTIVE LINK SPY --- */
+function initScrollEffects() {
+  const navbar = document.getElementById('site-navbar');
+  const navLinks = document.querySelectorAll('.nav-link');
+  const sections = document.querySelectorAll('section[id]');
+
+  window.addEventListener('scroll', () => {
+    const scrollPos = window.scrollY;
+
+    // Navbar shrink & enhanced shadow
+    if (navbar) {
+      if (scrollPos > 60) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    }
+
+    // Scrollspy active nav link
+    sections.forEach(section => {
+      const top = section.offsetTop - 120;
+      const height = section.offsetHeight;
+      const id = section.getAttribute('id');
+
+      if (scrollPos >= top && scrollPos < top + height) {
+        navLinks.forEach(link => {
+          if (link.getAttribute('href') === `#${id}`) {
+            link.classList.add('active');
+          } else {
+            link.classList.remove('active');
+          }
+        });
+      }
+    });
+  }, { passive: true });
+}
+
+/* --- SCROLL TO TOP BUTTON --- */
+function initScrollTopButton() {
+  const btn = document.getElementById('scroll-top-btn');
+  if (!btn) return;
+
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 400) {
+      btn.classList.add('visible');
+    } else {
+      btn.classList.remove('visible');
+    }
+  }, { passive: true });
+
+  btn.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+}
+
+/* --- INTERSECTION OBSERVER ANIMATIONS --- */
+function initIntersectionAnimations() {
+  const animatedElements = document.querySelectorAll('.animate-on-scroll');
+  if (!animatedElements.length) return;
+
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries, obs) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          obs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    animatedElements.forEach(el => observer.observe(el));
+  } else {
+    // Fallback if IntersectionObserver not supported
+    animatedElements.forEach(el => el.classList.add('visible'));
+  }
+}
+
+/* --- STATS COUNTER ANIMATION --- */
+function initCounterAnimations() {
+  const counterElements = document.querySelectorAll('.stat-counter');
+  if (!counterElements.length) return;
+
+  let hasAnimated = false;
+
+  const runCounter = () => {
+    if (hasAnimated) return;
+    hasAnimated = true;
+
+    counterElements.forEach(counter => {
+      const target = parseFloat(counter.getAttribute('data-target'));
+      const format = counter.getAttribute('data-format') || 'number';
+      const duration = 1800; // ms
+      const startTime = performance.now();
+
+      function update(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        // Ease out quad
+        const ease = 1 - (1 - progress) * (1 - progress);
+        const current = target * ease;
+
+        if (format === 'uptime') {
+          // e.g. 99.99%
+          counter.textContent = current.toFixed(2) + '%';
+        } else if (format === 'millions') {
+          // e.g. 3.2M+
+          counter.textContent = current.toFixed(1) + 'M+';
+        } else if (format === 'k') {
+          // e.g. 45,000+
+          counter.textContent = Math.floor(current).toLocaleString() + '+';
+        } else {
+          counter.textContent = Math.floor(current).toLocaleString() + '+';
+        }
+
+        if (progress < 1) {
+          requestAnimationFrame(update);
+        } else {
+          // Final value snap
+          if (format === 'uptime') counter.textContent = '99.99%';
+          else if (format === 'millions') counter.textContent = '3.2M+';
+          else if (format === 'k') counter.textContent = '45,000+';
+          else counter.textContent = Math.floor(target).toLocaleString() + '+';
+        }
+      }
+
+      requestAnimationFrame(update);
+    });
+  };
+
+  if ('IntersectionObserver' in window) {
+    const section = document.querySelector('.counter-section') || counterElements[0];
+    if (section) {
+      const observer = new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting) {
+          runCounter();
+          observer.disconnect();
+        }
+      }, { threshold: 0.25 });
+      observer.observe(section);
+    }
+  } else {
+    runCounter();
   }
 }

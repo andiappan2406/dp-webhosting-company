@@ -1,23 +1,85 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DP Host - Cloud Web Hosting & Instant Domain Registration Company</title>
-  <meta name="description" content="Register your ideal domain (.com, .ai, .io, .cloud) with free WHOIS privacy and launch on ultra-fast NVMe cloud hosting powered by LiteSpeed Enterprise, Anycast DNS, and 99.99% uptime guarantee.">
-  <meta name="keywords" content="web hosting, domain registration, buy domain, cloud hosting, vps hosting, litespeed, cheap domains, whois privacy, dp host">
-  
+  <title>DP Host - Bespoke Enterprise Cloud Hosting &amp; Executive Domain Registrar</title>
+  <meta name="description" content="Register executive domains (.com, .ai, .io, .inc, .luxury) with Hardware Lock and launch on sovereign NVMe cloud clusters with white-glove concierge engineering and 99.999% SLA.">
+  <meta name="keywords" content="enterprise cloud hosting, luxury domain registration, managed wordpress concierge, dedicated hyper-vps, sovereign cloud, whois vault, dp host">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://dphost.com/">
+
   <!-- OpenGraph / Social Meta Tags -->
-  <meta property="og:title" content="DP Host - Cloud Web Hosting & Instant Domain Registrar">
-  <meta property="og:description" content="Next-Gen cloud hosting & domain registration company. Sub-second load times, free SSL, and 24/7 human engineer support.">
+  <meta property="og:title" content="DP Host - Bespoke Enterprise Cloud Hosting &amp; Executive Domains">
+  <meta property="og:description" content="Sovereign private cloud hosting &amp; concierge domain registration. Sub-120ms TTFB, PCIe 5.0 NVMe, and 24/7 dedicated systems architects.">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://dphost.com/">
   <meta property="og:image" content="assets/images/hero_datacenter.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="DP Host - Bespoke Enterprise Cloud Hosting &amp; Domains">
+  <meta name="twitter:description" content="Sovereign NVMe cloud hosting with 99.999% uptime SLA and white-glove concierge onboarding.">
+  <meta name="twitter:image" content="assets/images/hero_datacenter.jpg">
+
+  <!-- JSON-LD Structured Data Schema -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://dphost.com/#organization",
+        "name": "DP Web Hosting & Domain Registrar Company",
+        "url": "https://dphost.com",
+        "logo": "https://dphost.com/assets/images/hero_datacenter.jpg",
+        "sameAs": [
+          "https://twitter.com/dphosting",
+          "https://linkedin.com/company/dphost",
+          "https://github.com/dphost"
+        ],
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "telephone": "+1-800-555-0199",
+          "contactType": "customer support",
+          "availableLanguage": ["English"]
+        }
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://dphost.com/#website",
+        "url": "https://dphost.com",
+        "name": "DP Host",
+        "publisher": {
+          "@id": "https://dphost.com/#organization"
+        },
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://dphost.com/?domain={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      }
+    ]
+  }
+  </script>
 
   <!-- Core & Component Stylesheets -->
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/components.css">
 </head>
 <body>
+
+  <!-- ==================== TOP CONCIERGE PROMO BAR ==================== -->
+  <div class="promo-topbar">
+    <div class="container promo-topbar-inner">
+      <div class="promo-topbar-left">
+        <span class="promo-pill">Private Cloud Privilege</span>
+        <span><strong>$500 Onboarding Credit</strong> with code <strong>CONCIERGE500</strong> — includes white-glove migration.</span>
+      </div>
+      <div class="promo-topbar-right">
+        <span>24/7 Architect Line: <strong>+1 (800) 555-0199</strong></span>
+        <span>SLA: <strong>99.999%</strong></span>
+      </div>
+    </div>
+  </div>
 
   <!-- ==================== HEADER & NAVBAR ==================== -->
   <header class="navbar" id="site-navbar">
@@ -35,7 +97,7 @@
         </div>
         <div class="logo-text">
           <span>DP HOST</span>
-          <span>Cloud & Domains</span>
+          <span>Private Cloud &amp; Domains</span>
         </div>
       </a>
 
@@ -43,16 +105,17 @@
       <nav aria-label="Primary Navigation">
         <ul class="nav-links" id="nav-links">
           <li><a href="#domains-section" class="nav-link">Domains</a></li>
-          <li><a href="#hosting-plans" class="nav-link">Web Hosting</a></li>
-          <li><a href="#infrastructure" class="nav-link">Infrastructure</a></li>
-          <li><a href="#tld-explorer" class="nav-link">Pricing & TLDs</a></li>
+          <li><a href="#services-section" class="nav-link">Services</a></li>
+          <li><a href="#hosting-plans" class="nav-link">Hosting</a></li>
+          <li><a href="#features-section" class="nav-link">Engineering</a></li>
+          <li><a href="#infrastructure" class="nav-link">Network</a></li>
+          <li><a href="#tld-explorer" class="nav-link">Registry</a></li>
           <li><a href="#faq-section" class="nav-link">FAQ</a></li>
         </ul>
       </nav>
 
-      <!-- Nav Actions: Theme, Currency, Cart, Login -->
+      <!-- Nav Actions: Currency, Theme, Cart, Portal -->
       <div class="nav-actions">
-        <!-- Currency Dropdown -->
         <div class="control-pill" title="Select Currency">
           <span>🌐</span>
           <select class="currency-select" id="currency-select" aria-label="Select Currency">
@@ -60,19 +123,28 @@
             <option value="EUR">EUR (€)</option>
             <option value="GBP">GBP (£)</option>
             <option value="INR">INR (₹)</option>
+            <option value="CAD">CAD (CA$)</option>
+            <option value="AUD">AUD (A$)</option>
+            <option value="AED">AED (د.إ)</option>
           </select>
         </div>
 
-        <!-- Dark/Light Theme Switcher -->
-        <button class="control-pill" id="theme-toggle-btn" aria-label="Toggle Theme Mode">
+        <button class="control-pill" id="theme-toggle-btn" aria-label="Toggle Theme Mode" title="Switch White/Rose or Charcoal Theme">
           <span id="theme-toggle-icon">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
             </svg>
           </span>
         </button>
 
-        <!-- Cart Button -->
         <button class="cart-btn" id="open-cart-btn" aria-label="Shopping Cart">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="9" cy="21" r="1"></circle>
@@ -82,12 +154,10 @@
           <span class="cart-badge" id="cart-badge">0</span>
         </button>
 
-        <!-- Login / Portal Button -->
         <button class="btn btn-secondary btn-sm" id="open-login-btn">
           <span>Client Portal</span>
         </button>
 
-        <!-- Mobile Menu Toggle Button -->
         <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Toggle Navigation Menu">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="3" y1="12" x2="21" y2="12"></line>
@@ -100,27 +170,37 @@
   </header>
 
   <!-- ==================== MAIN CONTENT ==================== -->
-  <main>
-    <!-- HERO SECTION -->
+  <main role="main">
+    <!-- HERO SECTION (GoDaddy Domain Search + Hostinger Clean Split Layout) -->
     <section class="section hero-section" id="hero-section">
       <div class="container hero-grid">
         <!-- Hero Left Column -->
         <div class="hero-content">
           <div class="hero-status-pill">
             <span class="pulse-dot"></span>
-            <span>All Global Cloud Clusters Operational (99.99%)</span>
+            <span>All Sovereign Cloud Clusters Operational • 99.999% SLA</span>
           </div>
 
           <h1 class="hero-title">
-            Next-Gen <span class="text-gradient">Cloud Web Hosting</span> & Instant Domain Buying
+            Bespoke <span class="text-gradient">Private Cloud Hosting</span> &amp; Executive Domain Registry
           </h1>
 
           <p class="hero-desc">
-            Accelerate your online presence with NVMe-powered cloud hosting and seamless domain registration. 
-            Enjoy LiteSpeed Enterprise servers, HTTP/3, free WHOIS privacy, and automated daily backups.
+            Engineered for high-growth enterprises, luxury brands, and mission-critical SaaS platforms. Experience isolated PCIe 5.0 NVMe clusters, hardware-locked domains, and a dedicated systems architect on call 24/7.
           </p>
 
-          <!-- Interactive Live Domain Search Component -->
+          <div class="hero-cta-row">
+            <a href="#hosting-plans" class="btn btn-primary btn-lg">Explore Private Plans</a>
+            <a href="#comparison-matrix" class="btn btn-secondary btn-lg">Compare Cluster Specs</a>
+          </div>
+
+          <div class="hero-trust-micro">
+            <span><strong style="color:var(--color-emerald);">✓</strong> 30-Day Money-Back Guarantee</span>
+            <span><strong style="color:var(--color-emerald);">✓</strong> White-Glove Zero-Downtime Migration</span>
+            <span><strong style="color:var(--color-amber);">★★★★★</strong> 4.9/5 Executive Rating</span>
+          </div>
+
+          <!-- GoDaddy-style Interactive Domain Search Component -->
           <div class="domain-search-wrapper" id="domains-section">
             <form class="domain-search-form" id="domain-search-form">
               <div class="domain-input-icon">
@@ -130,25 +210,26 @@
                 </svg>
               </div>
 
-              <input 
-                type="text" 
-                class="domain-input" 
-                id="domain-input" 
-                placeholder="Find your dream domain (e.g. yourbrand or startup)" 
+              <input
+                type="text"
+                class="domain-input"
+                id="domain-input"
+                placeholder="Search your signature domain (e.g. atelier or enterprise)"
                 autocomplete="off"
                 spellcheck="false"
                 required
               >
 
               <select class="domain-tld-select" id="domain-tld-select" aria-label="Domain Extension">
-                <option value=".com">.com ($9.99)</option>
-                <option value=".ai">.ai ($49.99)</option>
-                <option value=".io">.io ($29.99)</option>
-                <option value=".net">.net ($11.99)</option>
-                <option value=".org">.org ($12.99)</option>
-                <option value=".cloud">.cloud ($4.99)</option>
-                <option value=".tech">.tech ($3.99)</option>
-                <option value=".xyz">.xyz ($1.99)</option>
+                <option value=".com">.com ($79.00)</option>
+                <option value=".ai">.ai ($349.00)</option>
+                <option value=".io">.io ($189.00)</option>
+                <option value=".inc">.inc ($2,499.00)</option>
+                <option value=".luxury">.luxury ($999.00)</option>
+                <option value=".vip">.vip ($299.00)</option>
+                <option value=".cloud">.cloud ($129.00)</option>
+                <option value=".co">.co ($149.00)</option>
+                <option value=".net">.net ($89.00)</option>
               </select>
 
               <button type="submit" class="search-submit-btn">
@@ -162,38 +243,38 @@
 
             <!-- Quick TLD Extension Pills -->
             <div class="popular-tlds-row">
-              <span class="tld-pill-label">Hot Deals:</span>
+              <span class="tld-pill-label">Signature TLDs:</span>
               <div class="tld-pill active" data-tld=".com">
                 <span class="tld-name">.com</span>
-                <span class="tld-price" data-usd="9.99">$9.99</span>
+                <span class="tld-price" data-usd="79.00">$79.00</span>
               </div>
               <div class="tld-pill" data-tld=".ai">
                 <span class="tld-name">.ai</span>
-                <span class="tld-price" data-usd="49.99">$49.99</span>
-                <span class="badge badge-hot" style="font-size:0.6rem; padding:1px 5px;">Trending</span>
+                <span class="tld-price" data-usd="349.00">$349.00</span>
+                <span class="badge badge-hot" style="font-size:0.62rem; padding:1px 6px;">Executive AI</span>
               </div>
               <div class="tld-pill" data-tld=".io">
                 <span class="tld-name">.io</span>
-                <span class="tld-price" data-usd="29.99">$29.99</span>
+                <span class="tld-price" data-usd="189.00">$189.00</span>
               </div>
-              <div class="tld-pill" data-tld=".cloud">
-                <span class="tld-name">.cloud</span>
-                <span class="tld-price" data-usd="4.99">$4.99</span>
-                <span class="badge badge-success" style="font-size:0.6rem; padding:1px 5px;">-70%</span>
+              <div class="tld-pill" data-tld=".inc">
+                <span class="tld-name">.inc</span>
+                <span class="tld-price" data-usd="2499.00">$2,499.00</span>
+                <span class="badge badge-primary" style="font-size:0.62rem; padding:1px 6px;">Prestige</span>
               </div>
-              <div class="tld-pill" data-tld=".xyz">
-                <span class="tld-name">.xyz</span>
-                <span class="tld-price" data-usd="1.99">$1.99</span>
+              <div class="tld-pill" data-tld=".luxury">
+                <span class="tld-name">.luxury</span>
+                <span class="tld-price" data-usd="999.00">$999.00</span>
               </div>
             </div>
 
             <!-- Dynamic Search Result Panel -->
             <div class="domain-results-panel" id="domain-results-panel">
               <div id="main-search-result"></div>
-              
+
               <div style="margin-top: 1.25rem;">
-                <div style="font-size:0.85rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:0.5rem;">
-                  Recommended Alternative Extensions:
+                <div style="font-size:0.82rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:0.5rem;">
+                  Curated Executive Alternatives:
                 </div>
                 <div class="suggestions-list" id="suggestions-grid"></div>
               </div>
@@ -204,25 +285,25 @@
         <!-- Hero Right Column Visual -->
         <div class="hero-visual">
           <div class="hero-image-card">
-            <img 
-              src="assets/images/hero_datacenter.jpg" 
-              alt="DP Host Next-Gen Datacenter Infrastructure" 
-              width="600" 
-              height="420"
+            <img
+              src="assets/images/hero_datacenter.jpg"
+              alt="DP Host Sovereign Tier IV Datacenter Infrastructure"
+              width="600"
+              height="430"
               loading="eager"
             >
             <div class="hero-floating-stat">
               <div class="stat-item">
-                <div class="stat-val">99.99%</div>
-                <div class="stat-label">Uptime SLA</div>
+                <div class="stat-val">99.999%</div>
+                <div class="stat-label">Backed SLA</div>
               </div>
               <div class="stat-item">
-                <div class="stat-val">&lt; 180ms</div>
+                <div class="stat-val">&lt; 120ms</div>
                 <div class="stat-label">Global TTFB</div>
               </div>
               <div class="stat-item">
-                <div class="stat-val">3.2M+</div>
-                <div class="stat-label">Domains Hosted</div>
+                <div class="stat-val">15 Min</div>
+                <div class="stat-label">Architect SLA</div>
               </div>
             </div>
           </div>
@@ -236,187 +317,556 @@
             <div class="highlight-icon">⚡</div>
             <div class="highlight-text">
               <h4>LiteSpeed Enterprise</h4>
-              <p>Up to 300% faster PHP processing & LSCache</p>
+              <p>Isolated PHP workers &amp; multi-layer Redis</p>
             </div>
           </div>
           <div class="highlight-item">
-            <div class="highlight-icon">🔒</div>
+            <div class="highlight-icon">🔐</div>
             <div class="highlight-text">
-              <h4>Free WHOIS Privacy</h4>
-              <p>Your identity & contact info guarded forever</p>
+              <h4>Hardware Domain Lock</h4>
+              <p>YubiKey-protected registrar vault &amp; WHOIS</p>
             </div>
           </div>
           <div class="highlight-item">
             <div class="highlight-icon">🛡️</div>
             <div class="highlight-text">
-              <h4>DDoS Shield & WAF</h4>
-              <p>Real-time edge threat mitigation up to 2.5Tbps</p>
+              <h4>5 Tbps DDoS Scrubbing</h4>
+              <p>Dedicated SOC &amp; enterprise WAF mitigation</p>
             </div>
           </div>
           <div class="highlight-item">
-            <div class="highlight-icon">🚀</div>
+            <div class="highlight-icon">🤝</div>
             <div class="highlight-text">
-              <h4>Zero-Downtime Migration</h4>
-              <p>Free white-glove site transfer by our engineers</p>
+              <h4>Concierge Onboarding</h4>
+              <p>Zero-downtime migration by senior engineers</p>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== HOSTING PRICING SECTION ==================== -->
+    <!-- ==================== MEDIA TRUST STRIP ==================== -->
+    <div class="trust-strip-wrapper">
+      <div class="container trust-strip-inner">
+        <div class="trust-strip-label">Trusted By Global Leaders &amp; Press:</div>
+        <div class="trust-logos">
+          <span class="trust-logo-item">Forbes Cloud 100</span>
+          <span class="trust-logo-item">Financial Times</span>
+          <span class="trust-logo-item">TechCrunch</span>
+          <span class="trust-logo-item">Gartner Peer Insights</span>
+          <span class="trust-logo-item">G2 Enterprise Leader</span>
+          <span class="trust-logo-item">Trustpilot ★★★★★ 4.9</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== ANIMATED STATS COUNTER BAR ==================== -->
+    <section class="counter-section">
+      <div class="container">
+        <div class="counter-grid">
+          <div class="counter-item animate-on-scroll">
+            <div class="stat-counter text-gradient" data-target="45000" data-format="k">45,000+</div>
+            <p>Enterprise &amp; Luxury Clients</p>
+          </div>
+          <div class="counter-item animate-on-scroll">
+            <div class="stat-counter text-gradient" data-target="3.2" data-format="millions">3.2M+</div>
+            <p>Secured Domains Managed</p>
+          </div>
+          <div class="counter-item animate-on-scroll">
+            <div class="stat-counter text-gradient" data-target="99.99" data-format="uptime">99.99%</div>
+            <p>Financially Backed Uptime</p>
+          </div>
+          <div class="counter-item animate-on-scroll">
+            <div class="stat-counter text-gradient" data-target="150" data-format="number">150+</div>
+            <p>Global Anycast Edge PoPs</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== BESPOKE SERVICES PORTFOLIO ==================== -->
+    <section class="section" id="services-section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-tag">Private Infrastructure Suite</div>
+          <h2>White-Glove Cloud Services Built for Market Leaders</h2>
+          <p>Every DP Host tier pairs isolated Tier IV hardware with proactive engineering stewardship—eliminating noisy neighbors, slowdowns, and ticket queues.</p>
+        </div>
+
+        <div class="services-grid">
+          <!-- Service 1: Boutique Cloud -->
+          <div class="service-card animate-on-scroll">
+            <div class="service-card-header">
+              <div class="service-icon-box">🌐</div>
+              <span class="badge badge-primary">Concierge Managed</span>
+            </div>
+            <h3>Boutique Private Cloud</h3>
+            <p class="service-card-desc">
+              Single-tenant NVMe containers engineered for high-end studios, flagship brand sites, and executive portfolios requiring flawless uptime.
+            </p>
+            <ul class="service-highlights">
+              <li class="service-highlight-item"><span>✓</span> Isolated PCIe 5.0 NVMe Storage</li>
+              <li class="service-highlight-item"><span>✓</span> Dedicated LiteSpeed Enterprise Node</li>
+              <li class="service-highlight-item"><span>✓</span> Automated Immutable Daily Snapshots</li>
+              <li class="service-highlight-item"><span>✓</span> Free Signature Domain (Annual)</li>
+            </ul>
+            <div class="service-card-footer">
+              <div>
+                <div class="service-starting-at">Starting at</div>
+                <div class="service-price-tag"><span data-usd="149.00">$149.00</span><span style="font-size:0.8rem; font-weight:500; color:var(--text-muted);">/mo</span></div>
+              </div>
+              <a href="#hosting-plans" class="btn btn-primary btn-sm">View Plans</a>
+            </div>
+          </div>
+
+          <!-- Service 2: Dedicated Hyper-VPS -->
+          <div class="service-card animate-on-scroll">
+            <div class="service-card-header">
+              <div class="service-icon-box">⚡</div>
+              <span class="badge badge-success">Dedicated Cores</span>
+            </div>
+            <h3>Dedicated Hyper-VPS</h3>
+            <p class="service-card-desc">
+              Uncontested AMD EPYC 9004 CPU cores, ECC DDR5 RAM, and isolated VPC networking with full root access and proactive DevOps monitoring.
+            </p>
+            <ul class="service-highlights">
+              <li class="service-highlight-item"><span>✓</span> 16 Dedicated AMD EPYC Cores</li>
+              <li class="service-highlight-item"><span>✓</span> 64 GB ECC DDR5 Server Memory</li>
+              <li class="service-highlight-item"><span>✓</span> Hardware RAID-10 NVMe Storage</li>
+              <li class="service-highlight-item"><span>✓</span> 15-Minute Engineer SLA Response</li>
+            </ul>
+            <div class="service-card-footer">
+              <div>
+                <div class="service-starting-at">Starting at</div>
+                <div class="service-price-tag"><span data-usd="899.00">$899.00</span><span style="font-size:0.8rem; font-weight:500; color:var(--text-muted);">/mo</span></div>
+              </div>
+              <a href="#hosting-plans" class="btn btn-secondary btn-sm">Deploy VPS</a>
+            </div>
+          </div>
+
+          <!-- Service 3: Sovereign Bare-Metal -->
+          <div class="service-card animate-on-scroll">
+            <div class="service-card-header">
+              <div class="service-icon-box">🖥️</div>
+              <span class="badge badge-grey">Single-Tenant</span>
+            </div>
+            <h3>Sovereign Bare-Metal</h3>
+            <p class="service-card-desc">
+              Dedicated physical racks in ISO-certified Tier IV vaults with 25 Gbps redundant fiber uplinks, custom HSM encryption, and zero virtualization overhead.
+            </p>
+            <ul class="service-highlights">
+              <li class="service-highlight-item"><span>✓</span> Dual 128-Core AMD EPYC / Xeon</li>
+              <li class="service-highlight-item"><span>✓</span> Up to 2 TB ECC DDR5 RAM</li>
+              <li class="service-highlight-item"><span>✓</span> 25 Gbps Dual-Homed Uplinks</li>
+              <li class="service-highlight-item"><span>✓</span> Dedicated Rack Architect</li>
+            </ul>
+            <div class="service-card-footer">
+              <div>
+                <div class="service-starting-at">Starting at</div>
+                <div class="service-price-tag"><span data-usd="3499.00">$3,499.00</span><span style="font-size:0.8rem; font-weight:500; color:var(--text-muted);">/mo</span></div>
+              </div>
+              <button class="btn btn-ghost btn-sm" onclick="CartEngine.showToast('Senior Bare-Metal Architect notified for custom rack provisioning.', 'info')">Request Build</button>
+            </div>
+          </div>
+
+          <!-- Service 4: Concierge Managed WordPress -->
+          <div class="service-card animate-on-scroll">
+            <div class="service-card-header">
+              <div class="service-icon-box">🚀</div>
+              <span class="badge badge-success">Enterprise WP</span>
+            </div>
+            <h3>Concierge Managed WordPress</h3>
+            <p class="service-card-desc">
+              Bespoke WordPress &amp; WooCommerce architecture with edge object caching, isolated staging clones, and hands-on plugin performance audits.
+            </p>
+            <ul class="service-highlights">
+              <li class="service-highlight-item"><span>✓</span> Multi-Environment Staging Pipelines</li>
+              <li class="service-highlight-item"><span>✓</span> Dedicated Edge Redis Object Cache</li>
+              <li class="service-highlight-item"><span>✓</span> Managed Core, Theme &amp; WAF Patching</li>
+              <li class="service-highlight-item"><span>✓</span> Hourly Off-Site Vault Snapshots</li>
+            </ul>
+            <div class="service-card-footer">
+              <div>
+                <div class="service-starting-at">Starting at</div>
+                <div class="service-price-tag"><span data-usd="299.00">$299.00</span><span style="font-size:0.8rem; font-weight:500; color:var(--text-muted);">/mo</span></div>
+              </div>
+              <a href="#hosting-plans" class="btn btn-secondary btn-sm">Explore WP</a>
+            </div>
+          </div>
+
+          <!-- Service 5: Executive Domain Vault & Anycast DNS -->
+          <div class="service-card animate-on-scroll">
+            <div class="service-card-header">
+              <div class="service-icon-box">🔍</div>
+              <span class="badge badge-primary">ICANN Accredited</span>
+            </div>
+            <h3>Executive Domain Vault</h3>
+            <p class="service-card-desc">
+              Institutional domain portfolio custody with hardware-token transfer locks, private WHOIS shielding, and sub-10ms Anycast DNS across 150+ PoPs.
+            </p>
+            <ul class="service-highlights">
+              <li class="service-highlight-item"><span>✓</span> Hardware Registry &amp; Hijack Lock</li>
+              <li class="service-highlight-item"><span>✓</span> Sub-10ms Global Anycast DNS</li>
+              <li class="service-highlight-item"><span>✓</span> Automated DNSSEC Key Rotation</li>
+              <li class="service-highlight-item"><span>✓</span> Private Domain Broker Concierge</li>
+            </ul>
+            <div class="service-card-footer">
+              <div>
+                <div class="service-starting-at">Starting at</div>
+                <div class="service-price-tag"><span data-usd="79.00">$79.00</span><span style="font-size:0.8rem; font-weight:500; color:var(--text-muted);">/yr</span></div>
+              </div>
+              <a href="#tld-explorer" class="btn btn-secondary btn-sm">Explore TLDs</a>
+            </div>
+          </div>
+
+          <!-- Service 6: White-Label Luxury Agency Cloud -->
+          <div class="service-card animate-on-scroll">
+            <div class="service-card-header">
+              <div class="service-icon-box">💼</div>
+              <span class="badge badge-grey">100% White-Label</span>
+            </div>
+            <h3>Luxury Agency Cloud</h3>
+            <p class="service-card-desc">
+              Deliver enterprise hosting to your VIP retainer clients under your agency brand—backed by isolated client containers and private SLAs.
+            </p>
+            <ul class="service-highlights">
+              <li class="service-highlight-item"><span>✓</span> Custom Branded Client Portal</li>
+              <li class="service-highlight-item"><span>✓</span> Private Anycast Nameservers</li>
+              <li class="service-highlight-item"><span>✓</span> Automated Client Billing &amp; API</li>
+              <li class="service-highlight-item"><span>✓</span> 24/7 White-Label Tier-3 Support</li>
+            </ul>
+            <div class="service-card-footer">
+              <div>
+                <div class="service-starting-at">Starting at</div>
+                <div class="service-price-tag"><span data-usd="1299.00">$1,299.00</span><span style="font-size:0.8rem; font-weight:500; color:var(--text-muted);">/mo</span></div>
+              </div>
+              <button class="btn btn-secondary btn-sm" onclick="CartEngine.showToast('Agency Partner Concierge available in Client Portal.', 'info')">Partner With Us</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== "WHY DP HOST" ENGINEERING SECTION ==================== -->
+    <section class="section section-alt-grey" id="features-section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-tag">Engineering Distinction</div>
+          <h2>Why Global Enterprises Migrate to DP Host</h2>
+          <p>Budget shared hosts pack thousands of sites onto single servers. We engineer isolated, audit-ready cloud stacks with guaranteed performance.</p>
+        </div>
+
+        <div class="features-grid">
+          <div class="feature-card animate-on-scroll">
+            <div class="feature-icon-wrapper">⚡</div>
+            <h3>LiteSpeed Enterprise + HTTP/3</h3>
+            <p>
+              Dedicated LiteSpeed Enterprise workers, native QUIC/HTTP/3 transport, and multi-tier Redis caching deliver sub-120ms global TTFB under peak load.
+            </p>
+            <div class="feature-tag">Sub-120ms Response Times</div>
+          </div>
+
+          <div class="feature-card animate-on-scroll">
+            <div class="feature-icon-wrapper">💾</div>
+            <h3>PCIe 5.0 NVMe RAID-10</h3>
+            <p>
+              Every cluster runs enterprise Samsung &amp; Micron Gen5 NVMe storage in hardware RAID-10, sustaining over 12,000 MB/s throughput for complex databases.
+            </p>
+            <div class="feature-tag">Zero I/O Bottlenecks</div>
+          </div>
+
+          <div class="feature-card animate-on-scroll">
+            <div class="feature-icon-wrapper">🌍</div>
+            <h3>Anycast Tier-IV Edge Network</h3>
+            <p>
+              Our Anycast DNS and edge routing spans 150+ global Points of Presence, ensuring instantaneous resolution and localized low-latency delivery.
+            </p>
+            <div class="feature-tag">150+ Global Edge PoPs</div>
+          </div>
+
+          <div class="feature-card animate-on-scroll">
+            <div class="feature-icon-wrapper">🔐</div>
+            <h3>Hardware Registry Custody</h3>
+            <p>
+              Protect mission-critical domains with physical FIDO2/YubiKey transfer locks, registry-level lock, and permanent private WHOIS Vault protection.
+            </p>
+            <div class="feature-tag">Bank-Grade Domain Security</div>
+          </div>
+
+          <div class="feature-card animate-on-scroll">
+            <div class="feature-icon-wrapper">🛡️</div>
+            <h3>Immutable Air-Gapped Backups</h3>
+            <p>
+              Hourly and daily snapshots are cryptographically signed and replicated to isolated off-site disaster recovery vaults with 1-click instant rollback.
+            </p>
+            <div class="feature-tag">90-Day Audit Retention</div>
+          </div>
+
+          <div class="feature-card animate-on-scroll">
+            <div class="feature-icon-wrapper">👨‍💻</div>
+            <h3>Dedicated Systems Architects</h3>
+            <p>
+              Skip Tier-1 scripts forever. Connect directly with senior Linux, Kubernetes, and cloud security engineers via priority Slack and phone within 15 minutes.
+            </p>
+            <div class="feature-tag">&lt; 15 Min Priority SLA</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== HOSTINGER-STYLE PREMIUM PRICING & COMPARISON ==================== -->
     <section class="section" id="hosting-plans">
       <div class="container">
         <div class="section-header">
-          <div class="section-tag">High Performance Cloud</div>
-          <h2>Scalable Web Hosting Built for Speed</h2>
-          <p>Choose an enterprise-tier cloud package with pure PCIe 4.0 NVMe storage, isolated resources, and unmetered bandwidth.</p>
+          <div class="section-tag">Sovereign Cloud Plans</div>
+          <h2>Premium Managed Hosting &amp; Dedicated Infrastructure</h2>
+          <p>Transparent enterprise retainers with isolated hardware, zero noisy neighbors, and 24/7 concierge engineering included on every tier.</p>
         </div>
 
         <!-- Billing Switcher -->
         <div class="billing-switcher-container">
           <div class="billing-switch">
-            <div class="billing-option" data-cycle="monthly">Monthly Billing</div>
+            <div class="billing-option" data-cycle="monthly">Monthly Retainer</div>
             <div class="billing-option active" data-cycle="annual">
-              Annual (Save 25% + Free Domain)
+              Annual Privilege (Save up to 40% + Free .COM)
             </div>
           </div>
         </div>
 
         <!-- Pricing Cards Grid -->
         <div class="pricing-grid">
-          <!-- Plan 1: Starter -->
+          <!-- Plan 1: Boutique Cloud -->
           <div class="pricing-card" id="plan-card-starter">
             <div class="plan-header">
-              <span class="badge badge-primary" id="badge-starter">Save 25%</span>
-              <h3 class="plan-name">Starter Cloud</h3>
-              <p class="plan-desc">Ideal for personal blogs, portfolios, and new web projects.</p>
+              <span class="badge badge-grey" id="badge-starter">Annual Privilege + Free Domain</span>
+              <h3 class="plan-name">Boutique Cloud</h3>
+              <p class="plan-desc">Isolated private cloud for luxury brands, boutiques, and executive portfolios.</p>
             </div>
             <div class="plan-price-wrapper">
+              <div class="plan-strike-row">
+                <span class="plan-old-price" id="old-price-starter" data-usd="249.00">$249.00</span>
+                <span class="plan-save-chip" id="save-chip-starter">Save 40%</span>
+              </div>
               <div>
-                <span class="price-amount" id="price-starter" data-usd="2.99">$2.99</span>
+                <span class="price-amount" id="price-starter" data-usd="149.00">$149.00</span>
                 <span class="price-period" id="cycle-starter">/mo (billed annually)</span>
+                <div class="plan-renewal-note" id="renew-starter">Renews at $189.00/mo</div>
               </div>
             </div>
             <ul class="features-list">
-              <li class="feature-item"><span class="feature-icon-check">✓</span> <span><strong>1 Website</strong></span></li>
-              <li class="feature-item"><span class="feature-icon-check">✓</span> <span><strong>25 GB NVMe</strong> High-Speed SSD</span></li>
-              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>Unmetered Bandwidth</span></li>
-              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>Free Automated SSL Certificates</span></li>
-              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>5 Professional Email Accounts</span></li>
-              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>1-Click WordPress Installer</span></li>
-              <li class="feature-item"><span class="feature-icon-cross">✕</span> <span style="color:var(--text-muted);">Free Domain (Requires Pro)</span></li>
-              <li class="feature-item"><span class="feature-icon-cross">✕</span> <span style="color:var(--text-muted);">Dedicated IP Address</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span><strong>Up to 5</strong> Flagship Websites</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span><strong>100 GB PCIe 5.0</strong> NVMe Storage</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span><strong>4 Dedicated vCPUs</strong> &amp; 16 GB RAM</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>Free <strong>.COM Domain</strong> (1st Year)</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>LiteSpeed Enterprise + Redis Cache</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>Daily Immutable Vault Backups</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>White-Glove Site Migration</span></li>
+              <li class="feature-item"><span class="feature-icon-cross">✕</span> <span style="color:var(--text-muted);">Dedicated Slack Channel</span></li>
             </ul>
             <button class="btn btn-secondary" onclick="selectHostingPlan('starter')">
-              Select Starter Plan
+              Choose Boutique Cloud
             </button>
           </div>
 
-          <!-- Plan 2: Business Pro (Featured) -->
+          <!-- Plan 2: Executive Cloud Pro (Light Rose Featured Card) -->
           <div class="pricing-card featured" id="plan-card-business">
-            <div class="popular-ribbon">⭐ Most Popular - Best Value</div>
+            <div class="popular-ribbon">⭐ Most Popular • Executive Choice</div>
             <div class="plan-header">
-              <span class="badge badge-success" id="badge-business">Free Domain Included</span>
-              <h3 class="plan-name">Business Cloud Pro</h3>
-              <p class="plan-desc">Maximum speed for business sites, stores, and heavy traffic.</p>
+              <span class="badge badge-primary" id="badge-business">Free .COM + Dedicated Engineer</span>
+              <h3 class="plan-name">Executive Cloud Pro</h3>
+              <p class="plan-desc">High-availability cluster engineered for scaling revenue, SaaS, and flagship commerce.</p>
             </div>
             <div class="plan-price-wrapper">
+              <div class="plan-strike-row">
+                <span class="plan-old-price" id="old-price-business" data-usd="649.00">$649.00</span>
+                <span class="plan-save-chip" id="save-chip-business">Save 38%</span>
+              </div>
               <div>
-                <span class="price-amount" id="price-business" data-usd="6.99" style="color:var(--color-primary);">$6.99</span>
+                <span class="price-amount" id="price-business" data-usd="399.00" style="color:var(--color-primary);">$399.00</span>
                 <span class="price-period" id="cycle-business">/mo (billed annually)</span>
+                <div class="plan-renewal-note" id="renew-business">Renews at $499.00/mo</div>
               </div>
             </div>
             <ul class="features-list">
-              <li class="feature-item"><span class="feature-icon-check">✓</span> <span><strong>Unlimited Websites</strong></span></li>
-              <li class="feature-item"><span class="feature-icon-check">✓</span> <span><strong>100 GB NVMe</strong> Ultra-Fast Storage</span></li>
-              <li class="feature-item"><span class="feature-icon-check">✓</span> <span><strong>FREE .COM Domain</strong> (1st Year)</span></li>
-              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>LiteSpeed Enterprise + LSCache</span></li>
-              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>Daily Automated Cloud Backups</span></li>
-              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>Unlimited Business Emails</span></li>
-              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>2x Hardware Resource Allocation</span></li>
-              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>Free Global CDN Integration</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span><strong>Unlimited</strong> Production Websites</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span><strong>400 GB PCIe 5.0</strong> NVMe RAID-10</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span><strong>8 Dedicated vCPUs</strong> &amp; 32 GB ECC RAM</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>Free <strong>.COM or .IO Domain</strong> + Vault</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>Enterprise WAF + 5 Tbps DDoS Shield</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>Hourly Snapshots + 1-Click Staging</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>Dedicated Assigned Cloud Engineer</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>150+ PoP Global Edge CDN</span></li>
             </ul>
             <button class="btn btn-primary" onclick="selectHostingPlan('business')">
-              Deploy Business Pro
+              Deploy Executive Pro
             </button>
           </div>
 
-          <!-- Plan 3: Turbo VPS -->
+          <!-- Plan 3: Dedicated Hyper-VPS -->
           <div class="pricing-card" id="plan-card-vps">
             <div class="plan-header">
-              <span class="badge badge-primary" id="badge-vps">High Compute</span>
-              <h3 class="plan-name">Turbo VPS Cloud</h3>
-              <p class="plan-desc">Dedicated CPU & RAM for developers, apps, and SaaS platforms.</p>
+              <span class="badge badge-grey" id="badge-vps">Annual Privilege + Free Domain</span>
+              <h3 class="plan-name">Dedicated Hyper-VPS</h3>
+              <p class="plan-desc">Uncontested bare-metal-class compute with isolated VPC and full root control.</p>
             </div>
             <div class="plan-price-wrapper">
+              <div class="plan-strike-row">
+                <span class="plan-old-price" id="old-price-vps" data-usd="1399.00">$1,399.00</span>
+                <span class="plan-save-chip" id="save-chip-vps">Save 36%</span>
+              </div>
               <div>
-                <span class="price-amount" id="price-vps" data-usd="18.99">$18.99</span>
+                <span class="price-amount" id="price-vps" data-usd="899.00">$899.00</span>
                 <span class="price-period" id="cycle-vps">/mo (billed annually)</span>
+                <div class="plan-renewal-note" id="renew-vps">Renews at $1,099.00/mo</div>
               </div>
             </div>
             <ul class="features-list">
-              <li class="feature-item"><span class="feature-icon-check">✓</span> <span><strong>4 Dedicated vCPUs</strong> (AMD EPYC)</span></li>
-              <li class="feature-item"><span class="feature-icon-check">✓</span> <span><strong>8 GB DDR5 ECC RAM</strong></span></li>
-              <li class="feature-item"><span class="feature-icon-check">✓</span> <span><strong>200 GB NVMe Gen4</strong> RAID 10</span></li>
-              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>Full Root SSH / Sudo Access</span></li>
-              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>1 Dedicated IPv4 + /64 IPv6</span></li>
-              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>Docker & Node.js / Python ready</span></li>
-              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>Custom Firewall Rules</span></li>
-              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>Priority 24/7 DevOps Support</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span><strong>16 Dedicated Cores</strong> (AMD EPYC 9004)</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span><strong>64 GB ECC DDR5</strong> Dedicated RAM</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span><strong>1 TB PCIe 5.0 NVMe</strong> RAID-10</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>Full Root SSH &amp; Isolated Private VPC</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>2 Dedicated IPv4 + /64 IPv6 Block</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>Kubernetes, Docker &amp; Node Ready</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>Priority 15-Min DevOps Slack Channel</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>Hardware Registry Domain Lock</span></li>
             </ul>
-            <button class="btn btn-secondary" onclick="selectHostingPlan('vps')">
-              Deploy Turbo VPS
+            <button class="btn btn-dark" onclick="selectHostingPlan('vps')">
+              Deploy Hyper-VPS
             </button>
           </div>
 
-          <!-- Plan 4: Enterprise Cluster -->
+          <!-- Plan 4: Sovereign Enterprise -->
           <div class="pricing-card" id="plan-card-enterprise">
             <div class="plan-header">
-              <span class="badge badge-primary" id="badge-enterprise">Enterprise SLA</span>
-              <h3 class="plan-name">Enterprise Cluster</h3>
-              <p class="plan-desc">Multi-node high availability cluster with 99.999% SLA guarantee.</p>
+              <span class="badge badge-success" id="badge-enterprise">Annual Privilege + Free Domain</span>
+              <h3 class="plan-name">Sovereign Enterprise</h3>
+              <p class="plan-desc">Multi-region active-active failover cluster with 99.999% financially backed SLA.</p>
             </div>
             <div class="plan-price-wrapper">
+              <div class="plan-strike-row">
+                <span class="plan-old-price" id="old-price-enterprise" data-usd="3799.00">$3,799.00</span>
+                <span class="plan-save-chip" id="save-chip-enterprise">Save 34%</span>
+              </div>
               <div>
-                <span class="price-amount" id="price-enterprise" data-usd="59.99">$59.99</span>
+                <span class="price-amount" id="price-enterprise" data-usd="2499.00">$2,499.00</span>
                 <span class="price-period" id="cycle-enterprise">/mo (billed annually)</span>
+                <div class="plan-renewal-note" id="renew-enterprise">Renews at $2,999.00/mo</div>
               </div>
             </div>
             <ul class="features-list">
-              <li class="feature-item"><span class="feature-icon-check">✓</span> <span><strong>Multi-Region Auto-Failover</strong></span></li>
-              <li class="feature-item"><span class="feature-icon-check">✓</span> <span><strong>500 GB NVMe Cluster</strong> Storage</span></li>
-              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>32 GB ECC RAM & 16 vCPUs</span></li>
-              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>Custom DDoS Scrubbing Center</span></li>
-              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>Dedicated Account Manager & Slack</span></li>
-              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>PCI-DSS & HIPAA Compliant</span></li>
-              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>Hourly Snapshot Recovery</span></li>
-              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>99.999% Uptime Financial Guarantee</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span><strong>Multi-Region Active Failover</strong></span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span><strong>64 vCPUs &amp; 256 GB</strong> ECC RAM</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span><strong>4 TB NVMe Cluster</strong> Replication</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>Dedicated Scrubbing Center &amp; SOC</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>Fractional Cloud CTO &amp; 24/7 Slack</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>SOC 2 Type II, HIPAA &amp; PCI-DSS L1</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>15-Min Continuous Snapshot RPO</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>99.999% Financial SLA Guarantee</span></li>
             </ul>
             <button class="btn btn-secondary" onclick="selectHostingPlan('enterprise')">
-              Deploy Enterprise
+              Deploy Sovereign
             </button>
           </div>
+        </div>
+
+        <!-- Hostinger-Style Plan Comparison Matrix -->
+        <div class="comparison-matrix-wrapper" id="comparison-matrix">
+          <div class="comparison-matrix-header">
+            <div>
+              <h3 style="margin-bottom:0.2rem;">Compare Private Cloud Specifications</h3>
+              <p style="font-size:0.88rem; margin:0;">Side-by-side hardware, security, and concierge engineering guarantees across all tiers.</p>
+            </div>
+            <span class="badge badge-primary">All Plans Include 30-Day Satisfaction Guarantee</span>
+          </div>
+          <table class="comparison-matrix">
+            <thead>
+              <tr>
+                <th>Specification</th>
+                <th>Boutique Cloud</th>
+                <th class="col-featured">Executive Cloud Pro ⭐</th>
+                <th>Dedicated Hyper-VPS</th>
+                <th>Sovereign Enterprise</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Compute Allocation</td>
+                <td>4 Dedicated vCPUs</td>
+                <td class="col-featured">8 Dedicated vCPUs</td>
+                <td>16 AMD EPYC Cores</td>
+                <td>64 Multi-Node vCPUs</td>
+              </tr>
+              <tr>
+                <td>Memory (ECC DDR5)</td>
+                <td>16 GB ECC RAM</td>
+                <td class="col-featured">32 GB ECC RAM</td>
+                <td>64 GB ECC RAM</td>
+                <td>256 GB ECC RAM</td>
+              </tr>
+              <tr>
+                <td>PCIe 5.0 NVMe Storage</td>
+                <td>100 GB NVMe</td>
+                <td class="col-featured">400 GB NVMe RAID-10</td>
+                <td>1 TB NVMe RAID-10</td>
+                <td>4 TB Multi-Region Cluster</td>
+              </tr>
+              <tr>
+                <td>Free Domain &amp; Hardware Lock</td>
+                <td>1st Year .COM</td>
+                <td class="col-featured">1st Year .COM / .IO + Vault</td>
+                <td>1st Year .COM / .AI + Vault</td>
+                <td>Full Portfolio Custody</td>
+              </tr>
+              <tr>
+                <td>Backup Frequency &amp; Retention</td>
+                <td>Daily (30 Days)</td>
+                <td class="col-featured">Hourly (60 Days)</td>
+                <td>Hourly (90 Days)</td>
+                <td>15-Min RPO (365 Days)</td>
+              </tr>
+              <tr>
+                <td>DDoS &amp; Enterprise WAF</td>
+                <td>2.5 Tbps Edge WAF</td>
+                <td class="col-featured">5 Tbps Scrubbing + WAF</td>
+                <td>5 Tbps + Custom Rules</td>
+                <td>Dedicated SOC &amp; Scrubbing</td>
+              </tr>
+              <tr>
+                <td>Compliance Readiness</td>
+                <td>ISO 27001 / GDPR</td>
+                <td class="col-featured">ISO 27001 / SOC 2</td>
+                <td>SOC 2 / PCI-DSS Ready</td>
+                <td>SOC 2, HIPAA &amp; PCI-DSS L1</td>
+              </tr>
+              <tr>
+                <td>Engineering Response SLA</td>
+                <td>Under 30 Minutes</td>
+                <td class="col-featured">Under 15 Minutes (Assigned)</td>
+                <td>Under 15 Min + Slack</td>
+                <td>Under 5 Min + Fractional CTO</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
 
     <!-- ==================== TLD PRICING & REGISTRAR TABLE ==================== -->
-    <section class="section" id="tld-explorer">
+    <section class="section section-alt-grey" id="tld-explorer">
       <div class="container">
         <div class="section-header">
-          <div class="section-tag">Domain Registrar Services</div>
-          <h2>Explore 500+ Domain Extensions</h2>
-          <p>Competitive registration and renewal rates with zero hidden renewal markups or forced upsells.</p>
+          <div class="section-tag">Executive Domain Registry</div>
+          <h2>Curated Top-Level Domain Portfolio</h2>
+          <p>Every registration includes Hardware FIDO2 Registry Lock, DNSSEC, 150-PoP Anycast DNS, and permanent private WHOIS custody.</p>
         </div>
 
         <!-- Category Filters -->
         <div style="display:flex; justify-content:center; gap:0.5rem; margin-bottom:2rem; flex-wrap:wrap;">
           <button class="btn btn-secondary btn-sm tld-filter-btn active" data-category="all">All Extensions</button>
-          <button class="btn btn-secondary btn-sm tld-filter-btn" data-category="popular">Popular (.com, .net)</button>
-          <button class="btn btn-secondary btn-sm tld-filter-btn" data-category="tech">Tech & AI (.ai, .io, .cloud)</button>
-          <button class="btn btn-secondary btn-sm tld-filter-btn" data-category="ecommerce">eCommerce (.store, .shop)</button>
-          <button class="btn btn-secondary btn-sm tld-filter-btn" data-category="business">Business (.co)</button>
+          <button class="btn btn-secondary btn-sm tld-filter-btn" data-category="popular">Executive (.com, .net, .org)</button>
+          <button class="btn btn-secondary btn-sm tld-filter-btn" data-category="tech">Tech &amp; AI (.ai, .io, .cloud)</button>
+          <button class="btn btn-secondary btn-sm tld-filter-btn" data-category="business">Prestige (.inc, .luxury, .vip)</button>
+          <button class="btn btn-secondary btn-sm tld-filter-btn" data-category="ecommerce">Commerce (.store, .shop)</button>
         </div>
 
         <!-- TLD Table -->
@@ -426,8 +876,8 @@
               <tr>
                 <th>Extension</th>
                 <th>Registration (1st Yr)</th>
-                <th>Renewal Price</th>
-                <th>WHOIS Privacy</th>
+                <th>Renewal Rate</th>
+                <th>Custody &amp; Privacy</th>
                 <th>Action</th>
               </tr>
             </thead>
@@ -438,38 +888,38 @@
         </div>
 
         <!-- Domain Transfer Banner Component -->
-        <div class="glass-card" style="margin-top: 3.5rem; display:flex; align-items:center; justify-content:space-between; gap:2rem; flex-wrap:wrap;">
+        <div class="glass-card transfer-banner-card">
           <div style="max-width: 600px;">
-            <div class="section-tag" style="margin-bottom:0.75rem;">Switch to DP Host</div>
-            <h3 style="font-size:1.5rem; margin-bottom:0.5rem;">Transfer Your Existing Domain for Just $9.99</h3>
+            <div class="section-tag" style="margin-bottom:0.75rem;">White-Glove Domain Custody</div>
+            <h3 style="font-size:1.55rem; margin-bottom:0.5rem;">Concierge Domain Transfer for <span data-usd="79.00">$79.00</span></h3>
             <p style="font-size:0.95rem;">
-              Keep your existing domain name, add an entire extra year of registration, and enjoy free privacy protection forever with zero disruption to your email or website.
+              Move your corporate domains into our hardware-locked registrar vault with zero DNS interruption, +1 complimentary extension year, and dedicated transfer supervision.
             </p>
             <form id="transfer-check-form" style="display:flex; gap:0.5rem; margin-top:1.25rem; flex-wrap:wrap;">
-              <input 
-                type="text" 
-                class="form-control" 
-                id="transfer-domain-input" 
-                placeholder="Enter domain (e.g. currentsite.com)" 
+              <input
+                type="text"
+                class="form-control"
+                id="transfer-domain-input"
+                placeholder="Enter domain (e.g. yourcompany.com)"
                 style="max-width:320px;"
                 required
               >
               <button type="submit" class="btn btn-primary">
-                Check Transfer Eligibility
+                Verify Transfer Eligibility
               </button>
             </form>
             <div id="transfer-status-result" style="display:none;"></div>
           </div>
-          <div style="text-align:right;">
+          <div>
             <div style="display:flex; flex-direction:column; gap:0.75rem;">
-              <div style="display:flex; align-items:center; gap:0.5rem; color:var(--color-emerald); font-weight:600; font-size:0.9rem;">
-                ✓ 0 Downtime Transfer
+              <div style="display:flex; align-items:center; gap:0.5rem; color:var(--color-emerald); font-weight:700; font-size:0.9rem;">
+                ✓ Zero DNS Cutover Downtime
               </div>
-              <div style="display:flex; align-items:center; gap:0.5rem; color:var(--color-emerald); font-weight:600; font-size:0.9rem;">
-                ✓ +1 Free Renewal Year Included
+              <div style="display:flex; align-items:center; gap:0.5rem; color:var(--color-emerald); font-weight:700; font-size:0.9rem;">
+                ✓ +1 Year Extension Included
               </div>
-              <div style="display:flex; align-items:center; gap:0.5rem; color:var(--color-emerald); font-weight:600; font-size:0.9rem;">
-                ✓ Free DNS Management & Anycast
+              <div style="display:flex; align-items:center; gap:0.5rem; color:var(--color-emerald); font-weight:700; font-size:0.9rem;">
+                ✓ Hardware FIDO2 Registry Lock
               </div>
             </div>
           </div>
@@ -481,15 +931,15 @@
     <section class="section" id="infrastructure">
       <div class="container">
         <div class="section-header">
-          <div class="section-tag">Global Low-Latency Edge</div>
-          <h2>Interactive Datacenter & Ping Simulator</h2>
-          <p>Select any of our 6 enterprise Tier IV datacenters to test simulated live latency and edge connectivity.</p>
+          <div class="section-tag">Sovereign Global Footprint</div>
+          <h2>Interactive Tier IV Datacenter &amp; Latency Telemetry</h2>
+          <p>Inspect real-time simulated edge latency across our 6 flagship Tier IV private cloud hubs.</p>
         </div>
 
         <div class="infrastructure-panel">
           <!-- Left: Location Selectors -->
           <div>
-            <h3 style="font-size: 1.25rem; margin-bottom: 1.25rem;">Choose Datacenter Location:</h3>
+            <h3 style="font-size: 1.2rem; margin-bottom: 1.2rem;">Select Sovereign Datacenter:</h3>
             <div class="locations-grid">
               <button class="location-btn active" data-dc="nyc">
                 <div class="location-info">
@@ -560,11 +1010,11 @@
 
             <!-- Comparative Speed Benchmark -->
             <div class="comparison-card">
-              <h4 style="margin-bottom: 1rem;">Time to First Byte (TTFB) Comparison:</h4>
+              <h4 style="margin-bottom: 1rem;">Time to First Byte (TTFB) Benchmark:</h4>
               <div class="benchmark-row">
                 <div class="benchmark-info">
-                  <span>🚀 DP Host (NVMe + LiteSpeed)</span>
-                  <span style="color:var(--color-emerald);">180 ms</span>
+                  <span>🚀 DP Host Private Cloud (Gen5 NVMe + LiteSpeed)</span>
+                  <span style="color:var(--color-emerald);">118 ms</span>
                 </div>
                 <div class="benchmark-track">
                   <div class="benchmark-fill-dp"></div>
@@ -572,8 +1022,8 @@
               </div>
               <div class="benchmark-row" style="margin-bottom:0;">
                 <div class="benchmark-info">
-                  <span>🐌 Industry Average (Apache / Standard SSD)</span>
-                  <span style="color:var(--color-rose);">790 ms</span>
+                  <span>Standard Mass-Market Shared Hosting</span>
+                  <span style="color:var(--text-muted);">790 ms</span>
                 </div>
                 <div class="benchmark-track">
                   <div class="benchmark-fill-standard"></div>
@@ -584,16 +1034,16 @@
 
           <!-- Right: Radar & Active Node Telemetry -->
           <div class="radar-simulation">
-            <div style="margin-bottom:1.5rem; border-radius:var(--radius-md); overflow:hidden; border:1px solid var(--border-glow); max-height:160px; position:relative;">
-              <img src="assets/images/domain_network.jpg" alt="DP Anycast Global Edge Domain Network" style="width:100%; height:160px; object-fit:cover;">
-              <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(12,18,34,0.92) 10%, transparent 80%);"></div>
+            <div style="margin-bottom:1.5rem; border-radius:var(--radius-md); overflow:hidden; border:1px solid var(--border-subtle); max-height:160px; position:relative;">
+              <img src="assets/images/domain_network.jpg" alt="DP Anycast Global Edge Domain Network" style="width:100%; height:160px; object-fit:cover;" loading="lazy">
+              <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(17,24,39,0.85) 10%, transparent 80%);"></div>
               <div style="position:absolute; bottom:10px; left:16px; display:flex; align-items:center; gap:0.5rem; font-weight:700; font-size:0.85rem; color:#fff;">
                 <span class="pulse-dot"></span> 150+ Anycast PoPs Across 6 Continents
               </div>
             </div>
 
             <div class="radar-ring">
-              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" stroke-width="2">
+              <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" stroke-width="2">
                 <circle cx="12" cy="12" r="10"></circle>
                 <circle cx="12" cy="12" r="3"></circle>
                 <line x1="12" y1="2" x2="12" y2="4"></line>
@@ -603,18 +1053,18 @@
               </svg>
             </div>
 
-            <div style="font-size:0.85rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.05em;">
+            <div style="font-size:0.82rem; color:var(--text-muted); font-weight:700; text-transform:uppercase; letter-spacing:0.05em;">
               Current Live Latency Telemetry:
             </div>
             <div id="live-ping-val" style="font-size:2.4rem; font-weight:800; font-family:var(--font-heading); color:var(--color-primary); margin:0.35rem 0;">
               12 ms
             </div>
-            
-            <div style="display:flex; justify-content:space-around; background:var(--bg-card); padding:1rem; border-radius:var(--radius-sm); border:1px solid var(--border-subtle); margin-top:1.5rem; text-align:left;">
+
+            <div style="display:flex; justify-content:space-around; background:var(--bg-surface); padding:1rem; border-radius:var(--radius-sm); border:1px solid var(--border-subtle); margin-top:1.25rem; text-align:left;">
               <div>
                 <div style="font-size:0.75rem; color:var(--text-muted);">Selected Cluster:</div>
                 <div id="active-dc-name" style="font-weight:700; font-size:0.95rem;">New York, USA</div>
-                <div id="active-dc-region" style="font-size:0.8rem; color:var(--color-primary);">US East</div>
+                <div id="active-dc-region" style="font-size:0.8rem; color:var(--color-primary); font-weight:600;">US East</div>
               </div>
               <div>
                 <div style="font-size:0.75rem; color:var(--text-muted);">SLA Uptime:</div>
@@ -627,58 +1077,55 @@
       </div>
     </section>
 
-    <!-- ==================== CUSTOMER TESTIMONIALS ==================== -->
-    <section class="section" style="background: rgba(15, 23, 42, 0.3);">
+    <!-- ==================== CUSTOMER TESTIMONIALS (LIGHT ROSE SECTION) ==================== -->
+    <section class="section section-alt-rose">
       <div class="container">
         <div class="section-header">
-          <div class="section-tag">Client Reviews</div>
-          <h2>Trusted by 45,000+ Founders & Engineers</h2>
-          <p>Rated 4.9/5 on Trustpilot and verified by enterprise developers across the globe.</p>
+          <div class="section-tag">Executive Endorsements</div>
+          <h2>Trusted by 45,000+ Founders &amp; CTOs Worldwide</h2>
+          <p>Verified 4.9/5 satisfaction across luxury commerce, fintech, and enterprise engineering teams.</p>
         </div>
 
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:1.75rem;">
-          <div class="glass-card">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(310px, 1fr)); gap:1.75rem;">
+          <div class="glass-card animate-on-scroll">
             <div style="color:var(--color-amber); font-size:1.15rem; margin-bottom:0.75rem;">★★★★★</div>
             <p style="font-size:0.95rem; font-style:italic; margin-bottom:1.25rem;">
-              "We migrated 18 WordPress client sites and 4 Node.js apps to DP Host in under 3 hours with zero downtime. 
-              Our average TTFB dropped from 740ms to 160ms. Their support engineers are actually technical pros."
+              "Moving our global storefront onto Executive Cloud Pro cut TTFB from 680ms to 112ms overnight. Having an assigned architect in Slack during peak launches is worth every dollar."
             </p>
             <div style="display:flex; align-items:center; gap:0.75rem;">
-              <div style="width:42px; height:42px; border-radius:50%; background:linear-gradient(135deg, #00d2ff, #6366f1); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:1rem; color:#fff;">
-                AK
+              <div style="width:42px; height:42px; border-radius:50%; background:linear-gradient(135deg, #e11d48, #9f1239); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:0.95rem; color:#fff;">
+                AV
               </div>
               <div>
                 <div style="font-weight:700; font-size:0.95rem;">Alex Vance</div>
-                <div style="font-size:0.8rem; color:var(--text-muted);">CTO at Vertex Interactive</div>
+                <div style="font-size:0.8rem; color:var(--text-muted);">CTO at Vertex Atelier</div>
               </div>
             </div>
           </div>
 
-          <div class="glass-card">
+          <div class="glass-card animate-on-scroll">
             <div style="color:var(--color-amber); font-size:1.15rem; margin-bottom:0.75rem;">★★★★★</div>
             <p style="font-size:0.95rem; font-style:italic; margin-bottom:1.25rem;">
-              "Finding and buying our .ai and .com brand domains through DP Host was instant. 
-              Unlike other registrars that sneak $30 WHOIS fees at checkout, everything with DP Host was transparent and free."
+              "We consolidated 40 corporate .com, .ai, and .inc domains into DP Host's hardware-locked registrar vault. White-glove DNS cutover had zero downtime and immaculate audit trails."
             </p>
             <div style="display:flex; align-items:center; gap:0.75rem;">
-              <div style="width:42px; height:42px; border-radius:50%; background:linear-gradient(135deg, #8b5cf6, #ec4899); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:1rem; color:#fff;">
+              <div style="width:42px; height:42px; border-radius:50%; background:linear-gradient(135deg, #1f2937, #e11d48); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:0.95rem; color:#fff;">
                 SR
               </div>
               <div>
                 <div style="font-weight:700; font-size:0.95rem;">Sophia Ramirez</div>
-                <div style="font-size:0.8rem; color:var(--text-muted);">Co-Founder at NeuralFlow</div>
+                <div style="font-size:0.8rem; color:var(--text-muted);">VP Engineering at NeuralFlow</div>
               </div>
             </div>
           </div>
 
-          <div class="glass-card">
+          <div class="glass-card animate-on-scroll">
             <div style="color:var(--color-amber); font-size:1.15rem; margin-bottom:0.75rem;">★★★★★</div>
             <p style="font-size:0.95rem; font-style:italic; margin-bottom:1.25rem;">
-              "The Turbo VPS with NVMe storage handled our Black Friday spike of 120,000 visitors without breaking a sweat. 
-              Zero slowdowns, zero 504 gateway errors. Truly best-in-class cloud hosting."
+              "Our Sovereign Enterprise Cluster absorbed 180,000 concurrent holiday shoppers without a single 504 error. True single-tenant performance with real senior engineers."
             </p>
             <div style="display:flex; align-items:center; gap:0.75rem;">
-              <div style="width:42px; height:42px; border-radius:50%; background:linear-gradient(135deg, #10b981, #00d2ff); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:1rem; color:#fff;">
+              <div style="width:42px; height:42px; border-radius:50%; background:linear-gradient(135deg, #be123c, #fb7185); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:0.95rem; color:#fff;">
                 DL
               </div>
               <div>
@@ -688,6 +1135,15 @@
             </div>
           </div>
         </div>
+
+        <!-- Compliance & Industry Accreditation Badges -->
+        <div class="partner-badges-container">
+          <div class="partner-badge"><span>🛡️</span> ICANN Accredited Registrar</div>
+          <div class="partner-badge"><span>📜</span> ISO 27001 Certified Security</div>
+          <div class="partner-badge"><span>💳</span> PCI-DSS Level 1 Compliant</div>
+          <div class="partner-badge"><span>🇪🇺</span> GDPR &amp; Sovereign Ready</div>
+          <div class="partner-badge"><span>🔒</span> SOC 2 Type II Audited</div>
+        </div>
       </div>
     </section>
 
@@ -695,61 +1151,51 @@
     <section class="section" id="faq-section">
       <div class="container">
         <div class="section-header">
-          <div class="section-tag">Got Questions?</div>
+          <div class="section-tag">Concierge Knowledge Base</div>
           <h2>Frequently Asked Questions</h2>
-          <p>Everything you need to know about registering domains, hosting websites, and getting started with DP Host.</p>
+          <p>Everything you need to know about our private cloud tiers, hardware-locked domain custody, and white-glove onboarding.</p>
         </div>
 
         <div class="faq-grid">
-          <!-- Item 1 -->
           <details class="faq-item" name="faq" open>
-            <summary class="faq-summary">How fast will my domain registration and hosting be active?</summary>
+            <summary class="faq-summary">What differentiates DP Host from low-cost shared hosting providers?</summary>
             <div class="faq-content">
-              Your domain registration is submitted instantly to the global registry upon checkout, with Anycast DNS propagating worldwide in under 15 minutes. 
-              All web hosting plans and VPS instances are automatically provisioned via our automated orchestration system within 60 seconds.
+              Mass-market shared hosts overcrowd thousands of accounts onto oversubscribed servers and route support to scripted queues. DP Host delivers isolated PCIe 5.0 NVMe compute, hardware-locked domain custody, 5 Tbps DDoS scrubbing, and direct access to certified senior systems architects in under 15 minutes.
             </div>
           </details>
 
-          <!-- Item 2 -->
           <details class="faq-item" name="faq">
-            <summary class="faq-summary">Is WHOIS Privacy really 100% free forever?</summary>
+            <summary class="faq-summary">How fast are private cloud clusters and domains provisioned?</summary>
             <div class="faq-content">
-              Yes, absolutely. We believe privacy is a fundamental digital right. Unlike legacy domain registrars who charge $10 to $20 annually, DP Host includes comprehensive WHOIS Privacy Guard at zero extra cost for all eligible top-level domains.
+              Domain registrations are committed to the registry immediately upon checkout with Anycast DNS propagating worldwide in under 10 minutes. Private cloud clusters and Hyper-VPS nodes are automatically provisioned within 60 seconds, followed by a white-glove kickoff call from your assigned engineer.
             </div>
           </details>
 
-          <!-- Item 3 -->
           <details class="faq-item" name="faq">
-            <summary class="faq-summary">How does the free website migration service work?</summary>
+            <summary class="faq-summary">How does your white-glove zero-downtime migration work?</summary>
             <div class="faq-content">
-              Once you sign up for any hosting plan, simply open a migration ticket in your Client Portal and provide your current cPanel, Plesk, or FTP credentials. 
-              Our senior system engineers will migrate all your files, databases, and emails with zero downtime.
+              Upon selecting any plan, our senior migration architects audit your existing infrastructure, replicate all files, databases, SSL certificates, and DNS records in a private staging environment, and execute a synchronized zero-downtime cutover.
             </div>
           </details>
 
-          <!-- Item 4 -->
           <details class="faq-item" name="faq">
-            <summary class="faq-summary">Can I upgrade or downgrade my hosting plan later?</summary>
+            <summary class="faq-summary">What is Hardware Registry Lock on domain registrations?</summary>
             <div class="faq-content">
-              Yes! You can scale seamlessly from Starter Cloud to Business Pro or Turbo VPS with just a single click inside your dashboard. 
-              Your billing will be prorated automatically with no downtime or service disruption.
+              Every domain registered or transferred to DP Host includes lifetime WHOIS Vault privacy, automated DNSSEC, and optional FIDO2/YubiKey registrar-level lock—preventing unauthorized transfers, hijacks, or DNS tampering.
             </div>
           </details>
 
-          <!-- Item 5 -->
           <details class="faq-item" name="faq">
-            <summary class="faq-summary">What is your refund and money-back guarantee policy?</summary>
+            <summary class="faq-summary">Do you offer a satisfaction guarantee and SLA credits?</summary>
             <div class="faq-content">
-              We offer an unconditional 30-day money-back guarantee on all cloud hosting plans. 
-              If you aren't completely delighted with the speed and reliability, you can request a full refund within 30 days—no questions asked.
+              Yes. All cloud retainers include an unconditional 30-day satisfaction guarantee plus a financially backed 99.999% uptime SLA covering hardware, network, and DNS availability.
             </div>
           </details>
 
-          <!-- Item 6 -->
           <details class="faq-item" name="faq">
-            <summary class="faq-summary">Do you support WordPress, Node.js, and Python?</summary>
+            <summary class="faq-summary">Can we scale seamlessly between Boutique Cloud, Hyper-VPS, and Sovereign?</summary>
             <div class="faq-content">
-              Yes! We provide 1-click installation for WordPress, Joomla, and Magento, as well as native runtime support for Node.js, Python, PHP 8.1 - 8.3, Ruby, and Git deployment integrations.
+              Yes. You can scale CPU, ECC RAM, NVMe storage, or promote to a multi-region Sovereign Enterprise Cluster seamlessly with zero IP changes or service disruption, with prorated enterprise billing.
             </div>
           </details>
         </div>
@@ -757,11 +1203,18 @@
     </section>
   </main>
 
+  <!-- ==================== SCROLL-TO-TOP BUTTON ==================== -->
+  <button id="scroll-top-btn" aria-label="Scroll back to top" title="Back to top">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m18 15-6-6-6 6"></path>
+    </svg>
+  </button>
+
   <!-- ==================== FOOTER ==================== -->
   <footer class="site-footer">
     <div class="container">
       <div class="footer-grid">
-        <!-- Col 1: About -->
+        <!-- Col 1: About & Accreditation -->
         <div class="footer-col">
           <div class="brand-logo" style="margin-bottom: 1rem;">
             <div class="logo-icon-wrapper">
@@ -774,70 +1227,106 @@
             </div>
             <div class="logo-text">
               <span>DP HOST</span>
-              <span>Cloud & Domains</span>
+              <span>Private Cloud &amp; Domains</span>
             </div>
           </div>
-          <p style="font-size:0.9rem; line-height:1.6; margin-bottom:1.5rem;">
-            DP Host is an enterprise cloud hosting provider and accredited domain registrar delivering next-generation digital infrastructure, Anycast DNS, and 24/7 engineer support.
+          <p style="font-size:0.9rem; line-height:1.65; margin-bottom:1.25rem;">
+            DP Host is a bespoke enterprise cloud hosting provider and ICANN-accredited domain custodian delivering Tier IV private infrastructure and 24/7 senior architect support.
           </p>
-          <div style="font-size:0.85rem; color:var(--color-emerald); display:flex; align-items:center; gap:0.5rem;">
+          <div style="font-size:0.85rem; color:#34d399; display:flex; align-items:center; gap:0.5rem; margin-bottom:1.25rem;">
             <span class="pulse-dot"></span> 24/7/365 Global Network NOC Active
+          </div>
+
+          <!-- Social Media Links -->
+          <div class="social-links">
+            <a href="#" class="social-link-icon" aria-label="X / Twitter" title="Follow us on X">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 4l11.733 16h4.267l-11.733 -16z"></path>
+                <path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772"></path>
+              </svg>
+            </a>
+            <a href="#" class="social-link-icon" aria-label="GitHub" title="GitHub">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+              </svg>
+            </a>
+            <a href="#" class="social-link-icon" aria-label="LinkedIn" title="LinkedIn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
+                <rect x="2" y="9" width="4" height="12"></rect>
+                <circle cx="4" cy="4" r="2"></circle>
+              </svg>
+            </a>
+            <a href="#" class="social-link-icon" aria-label="Discord" title="Community">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="9" cy="12" r="1.5"></circle>
+                <circle cx="15" cy="12" r="1.5"></circle>
+                <path d="M7.5 7.5c3.5-1 5.5-1 9 0 0 0 2 6 1 11-2.5 1.5-5 1.5-6.5 1.5s-4 0-6.5-1.5c-1-5 1-11 1-11"></path>
+              </svg>
+            </a>
           </div>
         </div>
 
         <!-- Col 2: Domains -->
         <div class="footer-col">
-          <h4>Domains</h4>
+          <h4>Executive Domains</h4>
           <ul class="footer-links">
-            <li><a href="#domains-section">Register Domain</a></li>
-            <li><a href="#tld-explorer">Transfer Domain</a></li>
-            <li><a href="#tld-explorer">.COM Domains ($9.99)</a></li>
-            <li><a href="#tld-explorer">.AI Domains ($49.99)</a></li>
-            <li><a href="#tld-explorer">.IO Tech Domains</a></li>
-            <li><a href="#tld-explorer">WHOIS Privacy Guard</a></li>
+            <li><a href="#domains-section">Domain Search</a></li>
+            <li><a href="#tld-explorer">Concierge Transfer ($79)</a></li>
+            <li><a href="#tld-explorer">.COM Flagship ($79/yr)</a></li>
+            <li><a href="#tld-explorer">.AI Enterprise ($349/yr)</a></li>
+            <li><a href="#tld-explorer">.INC Prestige ($2,499/yr)</a></li>
+            <li><a href="#tld-explorer">.LUXURY Brand ($999/yr)</a></li>
+            <li><a href="#tld-explorer">Hardware Registry Lock</a></li>
           </ul>
         </div>
 
         <!-- Col 3: Hosting -->
         <div class="footer-col">
-          <h4>Hosting & Cloud</h4>
+          <h4>Private Cloud</h4>
           <ul class="footer-links">
-            <li><a href="#hosting-plans">Cloud Web Hosting</a></li>
-            <li><a href="#hosting-plans">Business Cloud Pro</a></li>
-            <li><a href="#hosting-plans">Turbo VPS Cloud</a></li>
-            <li><a href="#hosting-plans">Enterprise Clusters</a></li>
-            <li><a href="#infrastructure">LiteSpeed Acceleration</a></li>
-            <li><a href="#infrastructure">Global Datacenters</a></li>
+            <li><a href="#hosting-plans">Boutique Cloud ($149/mo)</a></li>
+            <li><a href="#hosting-plans">Executive Pro ($399/mo)</a></li>
+            <li><a href="#hosting-plans">Dedicated Hyper-VPS ($899/mo)</a></li>
+            <li><a href="#hosting-plans">Sovereign Cluster ($2,499/mo)</a></li>
+            <li><a href="#services-section">Bare-Metal Racks ($3,499/mo)</a></li>
+            <li><a href="#comparison-matrix">Compare Plan Specs</a></li>
+            <li><a href="#infrastructure">Tier IV Datacenters</a></li>
           </ul>
         </div>
 
-        <!-- Col 4: Support -->
+        <!-- Col 4: Support & Legal -->
         <div class="footer-col">
-          <h4>Support & Help</h4>
+          <h4>Concierge &amp; SLA</h4>
           <ul class="footer-links">
             <li><a href="javascript:void(0)" onclick="document.getElementById('open-login-btn').click()">Client Portal</a></li>
             <li><a href="#faq-section">Knowledge Base</a></li>
-            <li><a href="javascript:void(0)" onclick="document.getElementById('chat-fab').click()">Live Chat Support</a></li>
-            <li><a href="#infrastructure">Network Status SLA</a></li>
-            <li><a href="#faq-section">Refund Policy</a></li>
-            <li><a href="#faq-section">Security & Compliance</a></li>
+            <li><a href="javascript:void(0)" onclick="document.getElementById('chat-fab').click()">Live Architect Chat</a></li>
+            <li><a href="#infrastructure">99.999% Network SLA</a></li>
+            <li><a href="#faq-section">30-Day Guarantee</a></li>
+            <li><a href="#faq-section">SOC 2 &amp; HIPAA Audits</a></li>
+            <li><a href="#faq-section">White-Glove Migration</a></li>
           </ul>
         </div>
 
         <!-- Col 5: Newsletter & Contact -->
         <div class="footer-col">
-          <h4>Stay Informed</h4>
+          <h4>Executive Briefings</h4>
           <p style="font-size:0.85rem; margin-bottom:1rem;">
-            Subscribe to our weekly infrastructure updates, security bulletins, and domain drop promos.
+            Receive private infrastructure advisories, security bulletins, and premium domain availability alerts.
           </p>
-          <form onsubmit="event.preventDefault(); CartEngine.showToast('Thank you for subscribing to DP Host updates!', 'success'); this.reset();" style="display:flex; gap:0.4rem;">
-            <input type="email" class="form-control" placeholder="developer@domain.com" style="font-size:0.85rem; padding:0.6rem 0.8rem;" required>
+          <form onsubmit="event.preventDefault(); CartEngine.showToast('Subscribed to DP Host Executive Briefings.', 'success'); this.reset();" style="display:flex; gap:0.4rem;">
+            <input type="email" class="form-control" placeholder="cto@enterprise.com" style="font-size:0.85rem; padding:0.6rem 0.8rem;" required>
             <button type="submit" class="btn btn-primary btn-sm">Join</button>
           </form>
           <div style="margin-top:1.25rem;">
-            <span style="font-size:0.8rem; color:var(--text-muted);">Accepted Payment Methods:</span>
+            <span style="font-size:0.8rem; color:#9ca3af;">Accepted Settlement Methods:</span>
             <div class="payment-badges" style="margin-top:0.4rem;">
-              <span>💳</span> <span>🅿️</span> <span>₿</span> <span>🍎</span>
+              <span title="Corporate Card">💳</span>
+              <span title="Wire / ACH">🏦</span>
+              <span title="PayPal">🅿️</span>
+              <span title="Crypto">₿</span>
+              <span title="Apple Pay">🍎</span>
             </div>
           </div>
         </div>
@@ -845,13 +1334,14 @@
 
       <div class="footer-bottom">
         <div>
-          &copy; 2026 DP Web Hosting & Domain Registrar Company. All rights reserved.
+          &copy; 2026 DP Web Hosting &amp; Domain Registrar Company. All rights reserved. ICANN Accredited ID: 89410.
         </div>
-        <div style="display:flex; gap:1.5rem;">
+        <div style="display:flex; gap:1.5rem; flex-wrap:wrap;">
           <a href="#">Privacy Policy</a>
-          <a href="#">Terms of Service</a>
+          <a href="#">Enterprise MSA</a>
           <a href="#">ICANN Registrant Rights</a>
-          <a href="#">SLA Agreement</a>
+          <a href="#">99.999% SLA Agreement</a>
+          <a href="#">Security Disclosure</a>
         </div>
       </div>
     </div>
@@ -867,7 +1357,7 @@
           <circle cx="20" cy="21" r="1"></circle>
           <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
         </svg>
-        <span>Your Order Cart</span>
+        <span>Executive Order Cart</span>
       </div>
       <button class="cart-close-btn" id="close-cart-btn" aria-label="Close Shopping Cart">&times;</button>
     </div>
@@ -876,8 +1366,8 @@
       <!-- Empty State -->
       <div class="cart-empty" id="cart-empty-state" style="display:none;">
         <div class="cart-empty-icon">🛒</div>
-        <h4>Your cart is empty</h4>
-        <p style="font-size:0.85rem; margin-top:0.5rem;">Search for a domain above or choose a high-performance cloud hosting plan.</p>
+        <h4>Your order cart is empty</h4>
+        <p style="font-size:0.85rem; margin-top:0.5rem;">Search for a signature domain or choose a private cloud hosting retainer.</p>
       </div>
 
       <!-- Itemized List -->
@@ -885,20 +1375,20 @@
 
       <!-- Free Add-ons Banner -->
       <div class="cart-addons">
-        <div style="font-weight:700; font-size:0.85rem; margin-bottom:0.4rem; color:var(--color-primary);">
-          ✨ Included Free Protection:
+        <div style="font-weight:700; font-size:0.85rem; margin-bottom:0.4rem; color:var(--color-primary-dark);">
+          ✨ Included Concierge Privileges:
         </div>
         <div class="cart-addon-item">
-          <span>WHOIS Identity Guard</span>
-          <span style="color:var(--color-emerald); font-weight:700;">FREE FOREVER</span>
+          <span>WHOIS Vault &amp; Hardware Lock</span>
+          <span style="color:var(--color-emerald); font-weight:700;">INCLUDED</span>
         </div>
         <div class="cart-addon-item">
           <span>Tier-IV Anycast DNS Engine</span>
           <span style="color:var(--color-emerald); font-weight:700;">INCLUDED</span>
         </div>
         <div class="cart-addon-item">
-          <span>Automated SSL Certificates</span>
-          <span style="color:var(--color-emerald); font-weight:700;">FREE</span>
+          <span>White-Glove Migration Engineer</span>
+          <span style="color:var(--color-emerald); font-weight:700;">COMPLIMENTARY</span>
         </div>
       </div>
     </div>
@@ -907,16 +1397,16 @@
     <div class="cart-footer" id="cart-footer-section">
       <!-- Promo Code Input -->
       <form class="coupon-box" id="cart-coupon-form">
-        <input type="text" class="form-control" id="coupon-input" placeholder="Promo code (e.g. LAUNCH2026)" style="font-size:0.85rem; padding:0.5rem 0.75rem;">
+        <input type="text" class="form-control" id="coupon-input" placeholder="Privilege code (CONCIERGE500, VIP20)" style="font-size:0.85rem; padding:0.5rem 0.75rem;">
         <button type="submit" class="btn btn-secondary btn-sm">Apply</button>
       </form>
 
       <div class="cart-summary-row">
         <span>Subtotal</span>
-        <span id="cart-subtotal" style="font-weight:600;">$0.00</span>
+        <span id="cart-subtotal" style="font-weight:700;">$0.00</span>
       </div>
       <div class="cart-summary-row" id="cart-discount-row" style="display:none; color:var(--color-emerald);">
-        <span>Promotional Discount</span>
+        <span>Executive Privilege Discount</span>
         <span id="cart-discount" style="font-weight:700;">-$0.00</span>
       </div>
       <div class="cart-summary-row">
@@ -929,18 +1419,18 @@
       </div>
 
       <button class="btn btn-primary" id="cart-checkout-btn" style="width:100%; margin-top:1.25rem;">
-        Proceed to Secure Checkout &rarr;
+        Proceed to Executive Checkout &rarr;
       </button>
     </div>
   </aside>
 
   <!-- ==================== NATIVE DIALOG MODALS ==================== -->
-  
+
   <!-- 1. CHECKOUT MODAL -->
   <dialog id="checkout-modal" aria-labelledby="checkout-title">
     <div class="modal-header">
       <h3 id="checkout-title" style="display:flex; align-items:center; gap:0.5rem;">
-        <span>🔒</span> Secure Cloud Provisioning
+        <span>🔒</span> Private Cloud Provisioning
       </h3>
       <button class="modal-close" id="close-checkout-btn" aria-label="Close Checkout">&times;</button>
     </div>
@@ -951,59 +1441,59 @@
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1rem;">
         <div>
           <label style="font-size:0.8rem; font-weight:600; color:var(--text-secondary); display:block; margin-bottom:4px;">First Name</label>
-          <input type="text" class="form-control" placeholder="John" autocomplete="given-name" required>
+          <input type="text" class="form-control" placeholder="Alex" autocomplete="given-name" required>
         </div>
         <div>
           <label style="font-size:0.8rem; font-weight:600; color:var(--text-secondary); display:block; margin-bottom:4px;">Last Name</label>
-          <input type="text" class="form-control" placeholder="Doe" autocomplete="family-name" required>
+          <input type="text" class="form-control" placeholder="Vance" autocomplete="family-name" required>
         </div>
       </div>
 
       <div style="margin-bottom:1rem;">
-        <label style="font-size:0.8rem; font-weight:600; color:var(--text-secondary); display:block; margin-bottom:4px;">Email Address (For CPanel & Domain Credentials)</label>
-        <input type="email" class="form-control" placeholder="john.doe@company.com" autocomplete="email" inputmode="email" required>
+        <label style="font-size:0.8rem; font-weight:600; color:var(--text-secondary); display:block; margin-bottom:4px;">Corporate Email (For Root &amp; Concierge Access)</label>
+        <input type="email" class="form-control" placeholder="cto@enterprise.com" autocomplete="email" inputmode="email" required>
       </div>
 
       <div style="margin-bottom:1rem;">
-        <label style="font-size:0.8rem; font-weight:600; color:var(--text-secondary); display:block; margin-bottom:4px;">Preferred Server Datacenter Region</label>
+        <label style="font-size:0.8rem; font-weight:600; color:var(--text-secondary); display:block; margin-bottom:4px;">Primary Sovereign Datacenter Region</label>
         <select class="form-control" style="cursor:pointer;">
-          <option value="us-east">🇺🇸 US East (New York) - Optimal Americas</option>
-          <option value="us-west">🇺🇸 US West (Silicon Valley)</option>
-          <option value="eu-central">🇩🇪 EU Central (Frankfurt) - Optimal Europe</option>
-          <option value="eu-west">🇬🇧 UK West (London)</option>
-          <option value="apac">🇸🇬 APAC (Singapore) - Optimal Asia</option>
-          <option value="asia">🇯🇵 Asia East (Tokyo)</option>
+          <option value="us-east">🇺🇸 US East (New York) — Tier IV Vault</option>
+          <option value="us-west">🇺🇸 US West (Silicon Valley) — Tier IV Vault</option>
+          <option value="eu-central">🇩🇪 EU Central (Frankfurt) — Sovereign EU</option>
+          <option value="eu-west">🇬🇧 UK West (London) — Tier IV</option>
+          <option value="apac">🇸🇬 APAC (Singapore) — Tier IV</option>
+          <option value="asia">🇯🇵 Asia East (Tokyo) — Tier IV</option>
         </select>
       </div>
 
       <div style="margin-bottom:1.5rem;">
-        <label style="font-size:0.8rem; font-weight:600; color:var(--text-secondary); display:block; margin-bottom:6px;">Select Payment Method</label>
+        <label style="font-size:0.8rem; font-weight:600; color:var(--text-secondary); display:block; margin-bottom:6px;">Settlement Method</label>
         <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:0.5rem;">
-          <label style="background:var(--bg-card); border:1px solid var(--border-glow); padding:0.6rem; border-radius:var(--radius-sm); font-size:0.8rem; text-align:center; cursor:pointer;">
+          <label style="background:var(--color-rose-50); border:1px solid var(--color-rose-200); padding:0.6rem; border-radius:var(--radius-sm); font-size:0.8rem; text-align:center; cursor:pointer;">
             <input type="radio" name="payment" value="card" checked>
-            <div style="margin-top:2px; font-weight:600;">Card</div>
+            <div style="margin-top:2px; font-weight:700;">Corp Card</div>
           </label>
-          <label style="background:var(--bg-card); border:1px solid var(--border-subtle); padding:0.6rem; border-radius:var(--radius-sm); font-size:0.8rem; text-align:center; cursor:pointer;">
+          <label style="background:var(--bg-surface); border:1px solid var(--border-subtle); padding:0.6rem; border-radius:var(--radius-sm); font-size:0.8rem; text-align:center; cursor:pointer;">
+            <input type="radio" name="payment" value="wire">
+            <div style="margin-top:2px; font-weight:700;">Wire / ACH</div>
+          </label>
+          <label style="background:var(--bg-surface); border:1px solid var(--border-subtle); padding:0.6rem; border-radius:var(--radius-sm); font-size:0.8rem; text-align:center; cursor:pointer;">
             <input type="radio" name="payment" value="paypal">
-            <div style="margin-top:2px; font-weight:600;">PayPal</div>
+            <div style="margin-top:2px; font-weight:700;">PayPal</div>
           </label>
-          <label style="background:var(--bg-card); border:1px solid var(--border-subtle); padding:0.6rem; border-radius:var(--radius-sm); font-size:0.8rem; text-align:center; cursor:pointer;">
+          <label style="background:var(--bg-surface); border:1px solid var(--border-subtle); padding:0.6rem; border-radius:var(--radius-sm); font-size:0.8rem; text-align:center; cursor:pointer;">
             <input type="radio" name="payment" value="crypto">
-            <div style="margin-top:2px; font-weight:600;">Crypto</div>
-          </label>
-          <label style="background:var(--bg-card); border:1px solid var(--border-subtle); padding:0.6rem; border-radius:var(--radius-sm); font-size:0.8rem; text-align:center; cursor:pointer;">
-            <input type="radio" name="payment" value="upi">
-            <div style="margin-top:2px; font-weight:600;">UPI / Bank</div>
+            <div style="margin-top:2px; font-weight:700;">Crypto</div>
           </label>
         </div>
       </div>
 
-      <button type="submit" class="btn btn-primary" id="checkout-pay-btn" style="width:100%; padding:0.85rem;">
-        Complete Order & Provision Services
+      <button type="submit" class="btn btn-primary" id="checkout-pay-btn" style="width:100%; padding:0.9rem;">
+        Authorize &amp; Provision Private Infrastructure
       </button>
-      
+
       <p style="font-size:0.75rem; color:var(--text-muted); text-align:center; margin-top:0.75rem;">
-        🔒 256-Bit SSL Encrypted Checkout • 30-Day Money-Back Guarantee
+        🔒 256-Bit Encrypted Settlement • 30-Day Guarantee • 99.999% SLA
       </p>
     </form>
   </dialog>
@@ -1011,37 +1501,37 @@
   <!-- 2. CLIENT LOGIN MODAL -->
   <dialog id="login-modal" aria-labelledby="login-title">
     <div class="modal-header">
-      <h3 id="login-title">Client Portal Login</h3>
+      <h3 id="login-title">Executive Client Portal</h3>
       <button class="modal-close" id="close-login-btn" aria-label="Close Login">&times;</button>
     </div>
 
-    <form onsubmit="event.preventDefault(); CartEngine.showToast('Login successful! Redirecting to cPanel dashboard...', 'success'); setTimeout(() => document.getElementById('login-modal').close(), 800);">
+    <form onsubmit="event.preventDefault(); CartEngine.showToast('Authenticated! Opening Private Cloud Console...', 'success'); setTimeout(() => document.getElementById('login-modal').close(), 800);">
       <div style="margin-bottom:1rem;">
-        <label style="font-size:0.8rem; font-weight:600; color:var(--text-secondary); display:block; margin-bottom:4px;">Account Email</label>
-        <input type="email" class="form-control" placeholder="client@domain.com" autocomplete="email" inputmode="email" required>
+        <label style="font-size:0.8rem; font-weight:600; color:var(--text-secondary); display:block; margin-bottom:4px;">Enterprise Email</label>
+        <input type="email" class="form-control" placeholder="client@enterprise.com" autocomplete="email" inputmode="email" required>
       </div>
 
       <div style="margin-bottom:1.25rem;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-          <label style="font-size:0.8rem; font-weight:600; color:var(--text-secondary);">Password</label>
-          <a href="javascript:void(0)" onclick="CartEngine.showToast('Password reset link dispatched.', 'info')" style="font-size:0.75rem; color:var(--color-primary);">Forgot?</a>
+          <label style="font-size:0.8rem; font-weight:600; color:var(--text-secondary);">Password / Hardware Token</label>
+          <a href="javascript:void(0)" onclick="CartEngine.showToast('Concierge reset link dispatched.', 'info')" style="font-size:0.75rem; color:var(--color-primary); font-weight:600;">Forgot?</a>
         </div>
         <input type="password" class="form-control" placeholder="••••••••••••" autocomplete="current-password" required>
       </div>
 
       <button type="submit" class="btn btn-primary" style="width:100%; padding:0.85rem;">
-        Sign In to Portal
+        Sign In to Console
       </button>
 
       <div style="text-align:center; margin-top:1.25rem; font-size:0.85rem; color:var(--text-muted);">
-        Don't have an account? 
-        <a href="#domains-section" onclick="document.getElementById('login-modal').close()" style="color:var(--color-primary); font-weight:600;">Register a domain or hosting plan</a> to get started.
+        New enterprise client?
+        <a href="#hosting-plans" onclick="document.getElementById('login-modal').close()" style="color:var(--color-primary); font-weight:700;">Select a private cloud tier</a> to begin onboarding.
       </div>
     </form>
   </dialog>
 
-  <!-- ==================== FLOATING LIVE SUPPORT CHAT ==================== -->
-  <div class="chat-fab" id="chat-fab" aria-label="Open Live Support Chat" title="Chat with Hosting Expert">
+  <!-- ==================== FLOATING LIVE CONCIERGE CHAT ==================== -->
+  <div class="chat-fab" id="chat-fab" aria-label="Open Live Concierge Chat" title="Chat with Cloud Architect">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
       <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
     </svg>
@@ -1049,14 +1539,14 @@
 
   <div class="chat-window" id="chat-window">
     <div class="chat-head">
-      <div style="display:flex; align-items:center; gap:0.6rem;">
-        <div style="width:32px; height:32px; border-radius:50%; background:var(--color-primary); display:flex; align-items:center; justify-content:center; color:#060911; font-weight:800; font-size:0.85rem;">
+      <div style="display:flex; align-items:center; gap:0.65rem;">
+        <div style="width:34px; height:34px; border-radius:50%; background:var(--color-primary); display:flex; align-items:center; justify-content:center; color:#ffffff; font-weight:800; font-size:0.85rem;">
           DP
         </div>
         <div>
-          <div style="font-size:0.9rem; font-weight:700; color:#fff;">DP Host AI Assistant</div>
-          <div style="font-size:0.7rem; color:var(--color-emerald); display:flex; align-items:center; gap:4px;">
-            <span class="pulse-dot" style="width:6px; height:6px;"></span> Online • Instant Answers
+          <div style="font-size:0.9rem; font-weight:700; color:#fff;">DP Host Cloud Concierge</div>
+          <div style="font-size:0.7rem; color:#34d399; display:flex; align-items:center; gap:4px;">
+            <span class="pulse-dot" style="width:6px; height:6px;"></span> Senior Architects Online
           </div>
         </div>
       </div>
@@ -1065,19 +1555,19 @@
 
     <div class="chat-messages" id="chat-messages">
       <div class="chat-msg bot">
-        Hello! 👋 Welcome to DP Web Hosting & Domains. Looking to register a new domain name, or need help choosing the right hosting plan for your project?
+        Welcome to DP Host Private Cloud &amp; Domains. Need assistance sizing an Executive cluster or acquiring a signature domain?
       </div>
     </div>
 
     <form class="chat-input-bar" id="chat-form">
-      <input 
-        type="text" 
-        class="form-control" 
-        id="chat-input" 
-        placeholder="Ask anything (e.g. migration, refund, WP)..." 
+      <input
+        type="text"
+        class="form-control"
+        id="chat-input"
+        placeholder="Ask about pricing, domains, migration..."
         style="font-size:0.85rem; padding:0.5rem 0.75rem;"
       >
-      <button type="submit" class="btn btn-primary btn-sm" style="padding:0.5rem 0.8rem;">
+      <button type="submit" class="btn btn-primary btn-sm" style="padding:0.5rem 0.85rem;">
         Send
       </button>
     </form>
