@@ -483,7 +483,7 @@ const AuthEngine = (() => {
         <form id="auth-password-form">
           <div style="margin-bottom:0.9rem;">
             <label style="font-size:0.8rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px;">Client ID or Email</label>
-            <input type="text" class="form-control" id="auth-login-id" placeholder="e.g. hrmasalas2406" autocomplete="username" required>
+            <input type="text" class="form-control" id="auth-login-id" placeholder="Enter Client ID or Email" autocomplete="username" required>
           </div>
           <div style="margin-bottom:1.1rem;">
             <label style="font-size:0.8rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px;">Password</label>
