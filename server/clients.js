@@ -48,9 +48,7 @@ function verifyAdminCredentials(identifier, password) {
   return null;
 }
 
-const SEEDED_CLIENTS = [];
-/*
-const REMOVED_SEEDED_CLIENTS = [
+const SEEDED_CLIENTS = [
   {
     username: 'hrmasalas2406',
     name: 'Karuppiah Vijay (HR Masalas)',
@@ -149,7 +147,6 @@ const REMOVED_SEEDED_CLIENTS = [
     ]
   }
 ];
-*/
 
 function getAllClients() {
   const extraRaw = process.env.CLIENT_CREDENTIALS_JSON;
