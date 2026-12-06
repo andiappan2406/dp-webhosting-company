@@ -13,7 +13,10 @@ const AuthEngine = (() => {
   let currentOrders = [];
   let currentDomains = [];
   let currentInvoices = [];
+  let currentBills = [];
   let authTab = 'password'; // 'password' | 'otp'
+  let consoleTab = 'overview'; // 'overview' | 'files' | 'config'
+  let selectedFileName = '.htaccess';
   let pendingEmail = '';
   let resendTimer = null;
   let keepAliveInterval = null;
@@ -71,6 +74,7 @@ const AuthEngine = (() => {
     currentOrders = [];
     currentDomains = [];
     currentInvoices = [];
+    currentBills = [];
     updatePortalButtonUI();
   }
 
@@ -251,6 +255,15 @@ const AuthEngine = (() => {
         pingBtn.addEventListener('click', () => wakeServer({ manual: true }));
       }
     }
+
+    const homeTelemetryEl = document.getElementById('home-server-telemetry');
+    if (homeTelemetryEl) {
+      homeTelemetryEl.innerHTML = `
+        <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${info.dot};"></span>
+        <span>${info.label}</span>
+        <span style="opacity:0.75;">• Uptime ${formatUptime(serverState.uptimeSeconds)}</span>
+      `;
+    }
   }
 
   /* --- AUTHENTICATION LIFECYCLE --- */
@@ -260,6 +273,7 @@ const AuthEngine = (() => {
       try {
         currentUser = JSON.parse(cachedUser);
         updatePortalButtonUI();
+        renderHomeConsole();
       } catch {
         clearSession();
       }
@@ -272,10 +286,13 @@ const AuthEngine = (() => {
         currentOrders = Array.isArray(data.orders) ? data.orders : [];
         currentDomains = Array.isArray(data.domains) ? data.domains : [];
         currentInvoices = Array.isArray(data.invoices) ? data.invoices : [];
+        currentBills = Array.isArray(data.bills) ? data.bills : [];
         localStorage.setItem(USER_KEY, JSON.stringify(currentUser));
         updatePortalButtonUI();
+        renderHomeConsole();
       } else if (data && data.authenticated === false) {
         clearSession();
+        renderHomeConsole();
       }
     } catch {
       // Keep cached display until server wakes
@@ -304,15 +321,24 @@ const AuthEngine = (() => {
       .replace(/"/g, '&quot;');
   }
 
-  /* --- PORTAL MODAL RENDERING --- */
+  /* --- PORTAL MODAL & HOME CONSOLE RENDERING --- */
   function openPortalModal() {
+    if (currentUser) {
+      const modal = document.getElementById('login-modal');
+      if (modal && modal.open) modal.close();
+      renderHomeConsole();
+      const section = document.getElementById('client-console-section');
+      if (section) {
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      refreshOrders();
+      return;
+    }
+
     const modal = document.getElementById('login-modal');
     if (!modal) return;
     renderPortalModalBody();
     modal.showModal();
-    if (currentUser) {
-      refreshOrders();
-    }
   }
 
   async function refreshOrders() {
@@ -322,6 +348,8 @@ const AuthEngine = (() => {
         currentOrders = data.orders;
         if (Array.isArray(data.domains)) currentDomains = data.domains;
         if (Array.isArray(data.invoices)) currentInvoices = data.invoices;
+        if (Array.isArray(data.bills)) currentBills = data.bills;
+        renderHomeConsole();
         renderPortalModalBody();
       }
     } catch {
@@ -357,6 +385,39 @@ const AuthEngine = (() => {
             .join('')
         : '';
 
+      const billsHtml = currentBills.length
+        ? currentBills
+            .map((b) => {
+              const isPaid = b.status === 'Paid';
+              const cur = b.currency || 'INR';
+              const amtFormatted = new Intl.NumberFormat(cur === 'INR' ? 'en-IN' : 'en-US', {
+                style: 'currency',
+                currency: cur,
+                minimumFractionDigits: cur === 'JPY' || cur === 'KRW' ? 0 : 2
+              }).format(Number(isPaid ? b.totalAmount : b.balanceDue ?? b.totalAmount));
+              return `
+            <div style="background:${isPaid ? 'var(--bg-surface)' : '#fef9eb'};border:1px solid ${isPaid ? 'var(--border-subtle)' : '#ebd089'};border-radius:var(--radius-sm);padding:0.8rem;margin-bottom:0.55rem;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+                <strong style="font-family:var(--font-mono);color:var(--color-primary);font-size:0.84rem;">${escapeHtml(b.billId)}</strong>
+                <div style="display:flex;align-items:center;gap:0.4rem;">
+                  <span style="font-size:0.74rem;color:var(--text-muted);">Due: ${escapeHtml(b.dueDate)}</span>
+                  <span class="badge ${isPaid ? 'badge-success' : b.status === 'Overdue' ? 'badge-primary' : 'badge-grey'}" style="font-size:0.68rem;">${escapeHtml(b.status)}</span>
+                </div>
+              </div>
+              <div style="font-size:0.84rem;color:var(--text-primary);margin-top:4px;font-weight:600;">
+                ${escapeHtml(b.description)}
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:0.5rem;flex-wrap:wrap;">
+                <strong style="color:var(--color-primary);font-size:0.9rem;">${escapeHtml(amtFormatted)}</strong>
+                ${!isPaid
+                  ? `<button type="button" class="btn btn-primary btn-sm portal-pay-bill-btn" data-bill-id="${escapeHtml(b.billId)}" data-token="${escapeHtml(b.paymentToken || '')}">Pay Now &rarr;</button>`
+                  : `<button type="button" class="btn btn-secondary btn-sm portal-email-inv-btn" data-inv-id="${escapeHtml(b.billId)}">Email Receipt</button>`}
+              </div>
+            </div>`;
+            })
+            .join('')
+        : '';
+
       const invoicesTotal = currentInvoices.reduce((sum, inv) => sum + Number(inv.totalINR || 0), 0);
       const invoicesHtml = currentInvoices.length
         ? currentInvoices
@@ -375,7 +436,10 @@ const AuthEngine = (() => {
               </div>
               <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.76rem;color:var(--text-muted);margin-top:4px;flex-wrap:wrap;gap:0.35rem;">
                 <span>${escapeHtml(inv.paymentMethod)} • Taxable ₹${Number(inv.taxableINR || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })} + GST ₹${Number(inv.taxINR || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
-                <strong style="color:var(--text-primary);font-size:0.85rem;">₹${Number(inv.totalINR || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+                <div style="display:flex;align-items:center;gap:0.45rem;">
+                  <strong style="color:var(--text-primary);font-size:0.85rem;">₹${Number(inv.totalINR || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+                  <button type="button" class="btn btn-secondary btn-sm portal-email-inv-btn" data-inv-id="${escapeHtml(inv.invoiceId)}" style="padding:0.2rem 0.5rem;font-size:0.7rem;">Email Copy</button>
+                </div>
               </div>
             </div>`
             )
@@ -418,6 +482,14 @@ const AuthEngine = (() => {
           <span class="badge badge-success">✓ Authenticated</span>
         </div>
 
+        ${billsHtml ? `
+        <div style="margin-bottom:1.15rem;">
+          <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;color:var(--text-muted);margin-bottom:0.5rem;">
+            Billing Notices &amp; Due Collection (${currentBills.length})
+          </div>
+          <div style="max-height:195px;overflow-y:auto;">${billsHtml}</div>
+        </div>` : ''}
+
         ${domainsHtml ? `
         <div style="margin-bottom:1.15rem;">
           <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;color:var(--text-muted);margin-bottom:0.5rem;">
@@ -448,7 +520,7 @@ const AuthEngine = (() => {
 
         <div id="portal-server-telemetry" style="background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);padding:0.85rem;margin-bottom:1.15rem;"></div>
 
-        <div style="display:flex;gap:0.75rem;">
+        <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
           <button type="button" class="btn btn-secondary" id="portal-signout-btn" style="flex:1;">Sign Out</button>
           <button type="button" class="btn btn-primary" onclick="document.getElementById('login-modal').close()" style="flex:1;">Continue Browsing</button>
         </div>
@@ -459,6 +531,21 @@ const AuthEngine = (() => {
       if (signoutBtn) {
         signoutBtn.addEventListener('click', handleSignOut);
       }
+      container.querySelectorAll('.portal-pay-bill-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (typeof BillingEngine !== 'undefined') {
+            document.getElementById('login-modal')?.close();
+            BillingEngine.openPayBillModal(btn.dataset.billId, btn.dataset.token);
+          }
+        });
+      });
+      container.querySelectorAll('.portal-email-inv-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (typeof BillingEngine !== 'undefined') {
+            BillingEngine.emailInvoiceCopy(btn.dataset.invId);
+          }
+        });
+      });
       return;
     }
 
@@ -661,8 +748,11 @@ const AuthEngine = (() => {
       currentOrders = Array.isArray(data.orders) ? data.orders : [];
       currentDomains = Array.isArray(data.domains) ? data.domains : [];
       currentInvoices = Array.isArray(data.invoices) ? data.invoices : [];
+      currentBills = Array.isArray(data.bills) ? data.bills : [];
       CartEngine.showToast(`Welcome back, ${data.user.name || data.user.username}!`, 'success');
-      renderPortalModalBody();
+      document.getElementById('login-modal')?.close();
+      renderHomeConsole();
+      document.getElementById('client-console-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch {
       CartEngine.showToast('Unable to reach authentication server.', 'error');
     } finally {
@@ -805,8 +895,11 @@ const AuthEngine = (() => {
       currentOrders = Array.isArray(data.orders) ? data.orders : [];
       currentDomains = Array.isArray(data.domains) ? data.domains : [];
       currentInvoices = Array.isArray(data.invoices) ? data.invoices : [];
+      currentBills = Array.isArray(data.bills) ? data.bills : [];
       CartEngine.showToast(`Signed in as ${data.user.email}`, 'success');
-      renderPortalModalBody();
+      document.getElementById('login-modal')?.close();
+      renderHomeConsole();
+      document.getElementById('client-console-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch {
       CartEngine.showToast('Verification failed — server unreachable.', 'error');
     } finally {
@@ -825,7 +918,628 @@ const AuthEngine = (() => {
     }
     clearSession();
     CartEngine.showToast('Signed out of Client Portal.', 'info');
+    renderHomeConsole();
     renderPortalModalBody();
+  }
+
+  /* --- PER-CLIENT FILES & CONFIGURATION STORAGE --- */
+  function getClientKeySuffix() {
+    return (currentUser && (currentUser.username || currentUser.email || 'default')).toLowerCase();
+  }
+
+  function getDefaultFiles() {
+    const primaryDomain = currentDomains[0]?.domain || 'yourapp.dpweb.in';
+    const userSlug = (currentUser?.username || 'client').toLowerCase();
+    return {
+      '.htaccess': {
+        perms: '0644',
+        updated: '2026-12-06',
+        content: `# dpweb LiteSpeed Enterprise & Security Rules (${primaryDomain})\nRewriteEngine On\nRewriteCond %{HTTPS} !=on\nRewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]\n\n<IfModule LiteSpeed>\n  CacheLookup on\n  CacheEnable public /\n</IfModule>\n\nHeader set X-Frame-Options "SAMEORIGIN"\nHeader set X-Content-Type-Options "nosniff"\n`
+      },
+      '.env.production': {
+        perms: '0600',
+        updated: '2026-12-06',
+        content: `# Production Environment Configuration\nAPP_ENV=production\nAPP_URL=https://${primaryDomain}\nNODE_ENV=production\nPORT=3000\nCACHE_DRIVER=redis\nSESSION_DRIVER=secure_cookie\nSSL_ENFORCED=true\n`
+      },
+      'litespeed-vhost.conf': {
+        perms: '0644',
+        updated: '2026-12-05',
+        content: `virtualHost ${primaryDomain} {\n  vhRoot                  /home/${userSlug}/public_html/\n  enableGzip              1\n  enableBr                1\n  enableIpGeo             1\n  phpHandler              lsphp83\n  http3                   1\n}\n`
+      },
+      'wp-config.php': {
+        perms: '0600',
+        updated: '2026-12-04',
+        content: `<?php\ndefine('DB_NAME', '${userSlug}_prod');\ndefine('DB_USER', '${userSlug}_admin');\ndefine('DB_HOST', '127.0.0.1');\ndefine('WP_CACHE', true);\ndefine('FORCE_SSL_ADMIN', true);\n`
+      },
+      'robots.txt': {
+        perms: '0644',
+        updated: '2026-12-01',
+        content: `User-agent: *\nAllow: /\nSitemap: https://${primaryDomain}/sitemap.xml\n`
+      }
+    };
+  }
+
+  function getClientFiles() {
+    const key = `dp_client_files_${getClientKeySuffix()}`;
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object' && Object.keys(parsed).length) return parsed;
+      }
+    } catch {}
+    return getDefaultFiles();
+  }
+
+  function saveClientFiles(filesObj) {
+    const key = `dp_client_files_${getClientKeySuffix()}`;
+    localStorage.setItem(key, JSON.stringify(filesObj));
+  }
+
+  function getDefaultConfig() {
+    const d0 = currentDomains[0] || {};
+    return {
+      phpVersion: '8.3',
+      nodeRuntime: 'Node.js 22 LTS',
+      litespeedCache: true,
+      http3Brotli: true,
+      forceHttps: true,
+      backupSchedule: 'Daily (02:00 UTC)',
+      whoisPrivacy: d0.whoisPrivacy !== false,
+      registrarLock: d0.registrarLock !== false,
+      autoRenew: true,
+      sshAccess: true,
+      ns1: (d0.nameservers && d0.nameservers[0]) || 'ns1.dphost.com',
+      ns2: (d0.nameservers && d0.nameservers[1]) || 'ns2.dphost.com'
+    };
+  }
+
+  function getClientConfig() {
+    const key = `dp_client_config_${getClientKeySuffix()}`;
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw) return Object.assign(getDefaultConfig(), JSON.parse(raw));
+    } catch {}
+    return getDefaultConfig();
+  }
+
+  function saveClientConfig(cfg) {
+    const key = `dp_client_config_${getClientKeySuffix()}`;
+    localStorage.setItem(key, JSON.stringify(cfg));
+  }
+
+  /* --- WIDE HOME-PAGE EXECUTIVE CLIENT CONSOLE --- */
+  function renderHomeConsole() {
+    const section = document.getElementById('client-console-section');
+    if (!section) return;
+
+    if (!currentUser) {
+      section.style.display = 'none';
+      section.innerHTML = '';
+      return;
+    }
+
+    section.style.display = 'block';
+    const initials = String(currentUser.name || currentUser.username || currentUser.email || 'DP')
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((s) => s[0] || '')
+      .join('')
+      .toUpperCase() || 'DP';
+
+    const filesMap = getClientFiles();
+    if (!filesMap[selectedFileName]) {
+      selectedFileName = Object.keys(filesMap)[0] || '.htaccess';
+    }
+    const activeFile = filesMap[selectedFileName] || { perms: '0644', updated: '2026-12-06', content: '' };
+    const cfg = getClientConfig();
+    const userSlug = (currentUser.username || currentUser.email?.split('@')[0] || 'client').toLowerCase();
+
+    const domainsHtml = currentDomains.length
+      ? currentDomains
+          .map(
+            (d) => `
+          <div style="background:var(--bg-surface-alt);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);padding:0.95rem;margin-bottom:0.7rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+              <strong style="font-size:1rem;color:var(--color-primary);">🌐 ${escapeHtml(d.domain)}</strong>
+              <span class="badge badge-success">${escapeHtml(d.status || 'Active')}</span>
+            </div>
+            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-top:6px;">
+              ${d.whoisPrivacy ? '<span class="badge badge-primary" style="font-size:0.68rem;">WHOIS Privacy</span>' : ''}
+              ${d.registrarLock ? '<span class="badge badge-grey" style="font-size:0.68rem;">Registry Lock</span>' : ''}
+              ${d.duration ? `<span class="badge badge-grey" style="font-size:0.68rem;">Term: ${escapeHtml(d.duration)}</span>` : ''}
+            </div>
+            ${d.registeredAt ? `<div style="font-size:0.78rem;color:var(--text-secondary);margin-top:6px;">Registered: <strong>${escapeHtml(d.registeredAt)}</strong>${d.expiresAt ? ` • Renews: <strong>${escapeHtml(d.expiresAt)}</strong>` : ''}</div>` : ''}
+            ${d.nameservers?.length ? `<div style="font-size:0.76rem;color:var(--text-muted);margin-top:3px;">NS: ${d.nameservers.map(escapeHtml).join(' / ')}</div>` : ''}
+          </div>`
+          )
+          .join('')
+      : `<div style="padding:1rem;border:1px dashed var(--border-subtle);border-radius:var(--radius-sm);color:var(--text-muted);font-size:0.86rem;text-align:center;">No domains registered yet. Search above to register your domain.</div>`;
+
+    const billsHtml = currentBills.length
+      ? currentBills
+          .map((b) => {
+            const isPaid = b.status === 'Paid';
+            const cur = b.currency || 'INR';
+            const amtFormatted = new Intl.NumberFormat(cur === 'INR' ? 'en-IN' : 'en-US', {
+              style: 'currency',
+              currency: cur,
+              minimumFractionDigits: cur === 'JPY' || cur === 'KRW' ? 0 : 2
+            }).format(Number(isPaid ? b.totalAmount : b.balanceDue ?? b.totalAmount));
+            return `
+          <div style="background:${isPaid ? 'var(--bg-surface-alt)' : '#fef9eb'};border:1px solid ${isPaid ? 'var(--border-subtle)' : '#ebd089'};border-radius:var(--radius-sm);padding:0.85rem;margin-bottom:0.6rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+              <strong style="font-family:var(--font-mono);color:var(--color-primary);font-size:0.84rem;">${escapeHtml(b.billId)}</strong>
+              <div style="display:flex;align-items:center;gap:0.4rem;">
+                <span style="font-size:0.74rem;color:var(--text-muted);">Due: ${escapeHtml(b.dueDate)}</span>
+                <span class="badge ${isPaid ? 'badge-success' : 'badge-primary'}" style="font-size:0.68rem;">${escapeHtml(b.status)}</span>
+              </div>
+            </div>
+            <div style="font-size:0.86rem;color:var(--text-primary);margin-top:4px;font-weight:600;">${escapeHtml(b.description)}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:0.5rem;flex-wrap:wrap;">
+              <strong style="color:var(--color-primary);font-size:0.92rem;">${escapeHtml(amtFormatted)}</strong>
+              ${!isPaid
+                ? `<button type="button" class="btn btn-primary btn-sm home-pay-bill-btn" data-bill-id="${escapeHtml(b.billId)}" data-token="${escapeHtml(b.paymentToken || '')}">Pay Now &rarr;</button>`
+                : `<button type="button" class="btn btn-secondary btn-sm home-email-inv-btn" data-inv-id="${escapeHtml(b.billId)}">Email Receipt</button>`}
+            </div>
+          </div>`;
+          })
+          .join('')
+      : '';
+
+    const invoicesTotal = currentInvoices.reduce((sum, inv) => sum + Number(inv.totalINR || 0), 0);
+    const invoicesHtml = currentInvoices.length
+      ? currentInvoices
+          .map(
+            (inv) => `
+          <div style="background:var(--bg-surface-alt);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);padding:0.85rem;margin-bottom:0.6rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+              <strong style="font-family:var(--font-mono);color:var(--color-primary);font-size:0.84rem;">${escapeHtml(inv.invoiceId)}</strong>
+              <div style="display:flex;align-items:center;gap:0.4rem;">
+                <span style="font-size:0.75rem;color:var(--text-muted);">${escapeHtml(inv.date)}</span>
+                <span class="badge badge-success" style="font-size:0.68rem;">✓ ${escapeHtml(inv.status || 'Paid')}</span>
+              </div>
+            </div>
+            <div style="font-size:0.86rem;color:var(--text-primary);margin-top:4px;font-weight:600;">
+              ${escapeHtml(inv.service)} ${inv.duration ? `<span style="font-weight:400;color:var(--text-muted);">(${escapeHtml(inv.duration)})</span>` : ''}
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.76rem;color:var(--text-muted);margin-top:4px;flex-wrap:wrap;gap:0.35rem;">
+              <span>${escapeHtml(inv.paymentMethod)} • Taxable ₹${Number(inv.taxableINR || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })} + GST ₹${Number(inv.taxINR || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+              <div style="display:flex;align-items:center;gap:0.45rem;">
+                <strong style="color:var(--text-primary);font-size:0.88rem;">₹${Number(inv.totalINR || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+                <button type="button" class="btn btn-secondary btn-sm home-email-inv-btn" data-inv-id="${escapeHtml(inv.invoiceId)}" style="padding:0.22rem 0.55rem;font-size:0.72rem;">Email Copy</button>
+              </div>
+            </div>
+          </div>`
+          )
+          .join('')
+      : `<div style="padding:1rem;border:1px dashed var(--border-subtle);border-radius:var(--radius-sm);color:var(--text-muted);font-size:0.86rem;text-align:center;">No invoices recorded yet.</div>`;
+
+    const ordersHtml = currentOrders.length
+      ? currentOrders
+          .map(
+            (o) => `
+          <div style="background:var(--bg-surface-alt);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);padding:0.8rem;margin-bottom:0.55rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-family:var(--font-mono);color:var(--color-primary);font-size:0.85rem;">#${escapeHtml(o.orderId)}</strong>
+              <span class="badge badge-success">${escapeHtml(o.status || 'Active')}</span>
+            </div>
+            <div style="font-size:0.8rem;color:var(--text-secondary);margin-top:4px;">
+              ${escapeHtml(o.datacenter || 'global')} • ${escapeHtml((o.items || []).map((i) => i.name).join(', ') || 'Cloud Services')}
+            </div>
+          </div>`
+          )
+          .join('')
+      : `<div style="padding:1rem;border:1px dashed var(--border-subtle);border-radius:var(--radius-sm);color:var(--text-muted);font-size:0.86rem;text-align:center;">No active provisioned orders yet. Add a domain or cloud plan to provision!</div>`;
+
+    let tabBodyHtml = '';
+    if (consoleTab === 'overview') {
+      tabBodyHtml = `
+        <div class="console-grid-2">
+          <div style="display:flex;flex-direction:column;gap:1.5rem;">
+            <div class="console-panel">
+              <div class="console-panel-head">
+                <span class="console-panel-title">Registered Client Domains (${currentDomains.length})</span>
+                <button type="button" class="btn btn-secondary btn-sm" id="console-goto-config-btn">Manage DNS &amp; Lock</button>
+              </div>
+              ${domainsHtml}
+            </div>
+
+            <div class="console-panel">
+              <div class="console-panel-head">
+                <span class="console-panel-title">New Portal Orders (${currentOrders.length})</span>
+                <a href="#hosting-plans" class="btn btn-secondary btn-sm">+ Add Service</a>
+              </div>
+              ${ordersHtml}
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:1.5rem;">
+            ${billsHtml ? `
+            <div class="console-panel">
+              <div class="console-panel-head">
+                <span class="console-panel-title">Billing Notices &amp; Due Collection (${currentBills.length})</span>
+              </div>
+              ${billsHtml}
+            </div>` : ''}
+
+            <div class="console-panel">
+              <div class="console-panel-head">
+                <span class="console-panel-title">Invoice History (${currentInvoices.length})</span>
+                <span style="font-size:0.82rem;font-weight:800;color:var(--color-emerald);">
+                  Total Settled: ₹${invoicesTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })} (Due ₹0.00)
+                </span>
+              </div>
+              <div style="max-height:380px;overflow-y:auto;padding-right:4px;">${invoicesHtml}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    } else if (consoleTab === 'files') {
+      const fileRowsHtml = Object.entries(filesMap)
+        .map(([fname, fdata]) => {
+          const isActive = fname === selectedFileName;
+          const byteLen = new Blob([fdata.content || '']).size;
+          return `
+            <tr class="file-row ${isActive ? 'active' : ''}" data-filename="${escapeHtml(fname)}">
+              <td><strong>📄 ${escapeHtml(fname)}</strong></td>
+              <td style="font-family:var(--font-mono);font-size:0.78rem;color:var(--text-muted);">${byteLen} B</td>
+              <td style="font-family:var(--font-mono);font-size:0.78rem;">${escapeHtml(fdata.perms || '0644')}</td>
+              <td style="font-size:0.78rem;color:var(--text-muted);">${escapeHtml(fdata.updated || '2026-12-06')}</td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      tabBodyHtml = `
+        <div class="file-manager-layout">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;gap:0.5rem;flex-wrap:wrap;">
+              <div style="font-family:var(--font-mono);font-size:0.82rem;color:var(--text-secondary);">
+                📁 /home/${escapeHtml(userSlug)}/public_html
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="console-new-file-btn">+ New Config File</button>
+            </div>
+            <div class="file-table-wrap">
+              <table class="file-table">
+                <thead>
+                  <tr>
+                    <th>File Name</th>
+                    <th>Size</th>
+                    <th>Perms</th>
+                    <th>Modified</th>
+                  </tr>
+                </thead>
+                <tbody>${fileRowsHtml}</tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="file-editor-box">
+            <div class="file-editor-header">
+              <div>
+                <strong style="font-family:var(--font-mono);font-size:0.88rem;color:var(--color-primary);">${escapeHtml(selectedFileName)}</strong>
+                <span style="font-size:0.74rem;color:var(--text-muted);margin-left:0.5rem;">(${escapeHtml(activeFile.perms || '0644')})</span>
+              </div>
+              <div style="display:flex;gap:0.5rem;">
+                <button type="button" class="btn btn-secondary btn-sm" id="console-download-file-btn">Download</button>
+                <button type="button" class="btn btn-primary btn-sm" id="console-save-file-btn">Save File</button>
+              </div>
+            </div>
+            <textarea id="console-file-editor" class="file-editor-textarea" spellcheck="false">${escapeHtml(activeFile.content || '')}</textarea>
+          </div>
+        </div>
+      `;
+    } else {
+      tabBodyHtml = `
+        <form id="console-config-form">
+          <div class="config-grid">
+            <div class="config-card">
+              <h3>⚙️ Server &amp; Runtime Configuration</h3>
+              <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:0.85rem;">Tune your cloud container PHP/Node runtime, caching, and automated backups.</p>
+
+              <div class="config-row">
+                <div>
+                  <div class="config-label">PHP Engine Version</div>
+                  <div class="config-desc">Used for WordPress &amp; PHP apps</div>
+                </div>
+                <select class="form-control" id="cfg-php-version" style="max-width:170px;padding:0.45rem 0.7rem;font-size:0.85rem;">
+                  <option value="8.3" ${cfg.phpVersion === '8.3' ? 'selected' : ''}>PHP 8.3 (Latest)</option>
+                  <option value="8.2" ${cfg.phpVersion === '8.2' ? 'selected' : ''}>PHP 8.2 LTS</option>
+                  <option value="8.1" ${cfg.phpVersion === '8.1' ? 'selected' : ''}>PHP 8.1</option>
+                </select>
+              </div>
+
+              <div class="config-row">
+                <div>
+                  <div class="config-label">App Runtime Environment</div>
+                  <div class="config-desc">Managed container runtime</div>
+                </div>
+                <select class="form-control" id="cfg-node-runtime" style="max-width:170px;padding:0.45rem 0.7rem;font-size:0.85rem;">
+                  <option value="Node.js 22 LTS" ${cfg.nodeRuntime === 'Node.js 22 LTS' ? 'selected' : ''}>Node.js 22 LTS</option>
+                  <option value="Node.js 20 LTS" ${cfg.nodeRuntime === 'Node.js 20 LTS' ? 'selected' : ''}>Node.js 20 LTS</option>
+                  <option value="Python 3.12" ${cfg.nodeRuntime === 'Python 3.12' ? 'selected' : ''}>Python 3.12</option>
+                </select>
+              </div>
+
+              <div class="config-row">
+                <div>
+                  <div class="config-label">LiteSpeed Enterprise Cache</div>
+                  <div class="config-desc">Server-level LSCache acceleration</div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="cfg-litespeed" ${cfg.litespeedCache ? 'checked' : ''}>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+
+              <div class="config-row">
+                <div>
+                  <div class="config-label">HTTP/3 (QUIC) &amp; Brotli</div>
+                  <div class="config-desc">Low-latency edge compression</div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="cfg-http3" ${cfg.http3Brotli ? 'checked' : ''}>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+
+              <div class="config-row">
+                <div>
+                  <div class="config-label">Force HTTPS / Auto-SSL</div>
+                  <div class="config-desc">Redirect all HTTP traffic to TLS 1.3</div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="cfg-https" ${cfg.forceHttps ? 'checked' : ''}>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+
+              <div class="config-row">
+                <div>
+                  <div class="config-label">Automated Cloud Backups</div>
+                  <div class="config-desc">Off-site 30-day snapshot vault</div>
+                </div>
+                <select class="form-control" id="cfg-backup-schedule" style="max-width:170px;padding:0.45rem 0.7rem;font-size:0.85rem;">
+                  <option value="Daily (02:00 UTC)" ${cfg.backupSchedule === 'Daily (02:00 UTC)' ? 'selected' : ''}>Daily (02:00 UTC)</option>
+                  <option value="Every 12 Hours" ${cfg.backupSchedule === 'Every 12 Hours' ? 'selected' : ''}>Every 12 Hours</option>
+                  <option value="Weekly (Sunday)" ${cfg.backupSchedule === 'Weekly (Sunday)' ? 'selected' : ''}>Weekly (Sunday)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="config-card">
+              <h3>🔐 Domain, DNS &amp; Access Security</h3>
+              <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:0.85rem;">Manage WHOIS privacy, registrar transfer lock, nameservers, and SFTP/SSH access.</p>
+
+              <div class="config-row">
+                <div>
+                  <div class="config-label">WHOIS Privacy Guard</div>
+                  <div class="config-desc">Mask personal contact details publicly</div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="cfg-whois" ${cfg.whoisPrivacy ? 'checked' : ''}>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+
+              <div class="config-row">
+                <div>
+                  <div class="config-label">Registrar Transfer Lock</div>
+                  <div class="config-desc">Prevent unauthorized domain transfers</div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="cfg-lock" ${cfg.registrarLock ? 'checked' : ''}>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+
+              <div class="config-row">
+                <div>
+                  <div class="config-label">Auto-Renew Domain</div>
+                  <div class="config-desc">Automatically renew 14 days before expiry</div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="cfg-autorenew" ${cfg.autoRenew ? 'checked' : ''}>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+
+              <div class="config-row">
+                <div>
+                  <div class="config-label">SSH / SFTP Terminal Access</div>
+                  <div class="config-desc">Host: <code style="font-family:var(--font-mono);">sftp.dphost.com:22</code></div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="cfg-ssh" ${cfg.sshAccess ? 'checked' : ''}>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+
+              <div style="margin-top:1rem;display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+                <div>
+                  <label style="font-size:0.76rem;font-weight:700;color:var(--text-secondary);display:block;margin-bottom:4px;">Primary Nameserver</label>
+                  <input type="text" class="form-control" id="cfg-ns1" value="${escapeHtml(cfg.ns1)}" style="padding:0.5rem 0.75rem;font-size:0.84rem;font-family:var(--font-mono);">
+                </div>
+                <div>
+                  <label style="font-size:0.76rem;font-weight:700;color:var(--text-secondary);display:block;margin-bottom:4px;">Secondary Nameserver</label>
+                  <input type="text" class="form-control" id="cfg-ns2" value="${escapeHtml(cfg.ns2)}" style="padding:0.5rem 0.75rem;font-size:0.84rem;font-family:var(--font-mono);">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:flex-end;gap:0.75rem;margin-top:1.5rem;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary" id="console-reset-cfg-btn">Reset Defaults</button>
+            <button type="submit" class="btn btn-primary">Save Configuration Settings</button>
+          </div>
+        </form>
+      `;
+    }
+
+    section.innerHTML = `
+      <div class="container">
+        <div class="console-shell">
+          <div class="console-topbar">
+            <div class="console-user-meta">
+              <div class="console-avatar">${escapeHtml(initials)}</div>
+              <div>
+                <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+                  <h2>${escapeHtml(currentUser.name || 'Executive Client')}</h2>
+                  <span class="badge badge-success" style="background:rgba(16,185,129,0.2);color:#6ee7b7;border-color:rgba(16,185,129,0.4);">✓ Authenticated</span>
+                </div>
+                <div class="console-topbar-sub">
+                  ${currentUser.username ? `ID: <strong>${escapeHtml(currentUser.username)}</strong> • ` : ''}${escapeHtml(currentUser.email || '')}
+                  ${currentUser.phone ? ` • ${escapeHtml(currentUser.phone)}` : ''}
+                  ${currentUser.address ? ` • ${escapeHtml(currentUser.address)}` : ''}
+                </div>
+              </div>
+            </div>
+
+            <div class="console-topbar-actions">
+              <div class="console-telemetry-pill" id="home-server-telemetry"></div>
+              <button type="button" class="btn btn-sm btn-outline-light" id="home-ping-btn">Ping Server</button>
+              <button type="button" class="btn btn-sm btn-gold" id="home-signout-btn">Sign Out</button>
+            </div>
+          </div>
+
+          <div class="console-tabs-bar">
+            <div class="console-tabs">
+              <button type="button" class="console-tab-btn ${consoleTab === 'overview' ? 'active' : ''}" data-console-tab="overview">
+                📊 Overview &amp; Domains
+              </button>
+              <button type="button" class="console-tab-btn ${consoleTab === 'files' ? 'active' : ''}" data-console-tab="files">
+                📁 Files &amp; File Manager
+              </button>
+              <button type="button" class="console-tab-btn ${consoleTab === 'config' ? 'active' : ''}" data-console-tab="config">
+                ⚙️ Configuration &amp; Settings
+              </button>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="home-refresh-btn">↻ Refresh</button>
+          </div>
+
+          <div class="console-body">
+            ${tabBodyHtml}
+          </div>
+        </div>
+      </div>
+    `;
+
+    renderServerStatusUI();
+
+    // Wire topbar & tab controls
+    section.querySelectorAll('[data-console-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        consoleTab = btn.dataset.consoleTab;
+        renderHomeConsole();
+      });
+    });
+
+    document.getElementById('home-ping-btn')?.addEventListener('click', () => wakeServer({ manual: true }));
+    document.getElementById('home-signout-btn')?.addEventListener('click', handleSignOut);
+    document.getElementById('home-refresh-btn')?.addEventListener('click', () => {
+      refreshOrders();
+      CartEngine.showToast('Console data refreshed.', 'info');
+    });
+    document.getElementById('console-goto-config-btn')?.addEventListener('click', () => {
+      consoleTab = 'config';
+      renderHomeConsole();
+    });
+
+    // Overview billing/invoice buttons
+    section.querySelectorAll('.home-pay-bill-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (typeof BillingEngine !== 'undefined') {
+          BillingEngine.openPayBillModal(btn.dataset.billId, btn.dataset.token);
+        }
+      });
+    });
+    section.querySelectorAll('.home-email-inv-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (typeof BillingEngine !== 'undefined') {
+          BillingEngine.emailInvoiceCopy(btn.dataset.invId);
+        }
+      });
+    });
+
+    // File Manager interactions
+    section.querySelectorAll('.file-row').forEach((row) => {
+      row.addEventListener('click', () => {
+        selectedFileName = row.dataset.filename;
+        renderHomeConsole();
+      });
+    });
+
+    document.getElementById('console-save-file-btn')?.addEventListener('click', () => {
+      const editor = document.getElementById('console-file-editor');
+      if (!editor) return;
+      const updatedFiles = getClientFiles();
+      updatedFiles[selectedFileName] = {
+        perms: updatedFiles[selectedFileName]?.perms || '0644',
+        updated: new Date().toISOString().slice(0, 10),
+        content: editor.value
+      };
+      saveClientFiles(updatedFiles);
+      CartEngine.showToast(`Saved ${selectedFileName}`, 'success');
+      renderHomeConsole();
+    });
+
+    document.getElementById('console-download-file-btn')?.addEventListener('click', () => {
+      const editor = document.getElementById('console-file-editor');
+      const blob = new Blob([editor ? editor.value : ''], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = selectedFileName;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('console-new-file-btn')?.addEventListener('click', () => {
+      const rawName = window.prompt('Enter new configuration file name (e.g. nginx.conf, php.ini):');
+      if (!rawName || !rawName.trim()) return;
+      const cleanName = rawName.trim().replace(/[^a-zA-Z0-9._-]/g, '');
+      if (!cleanName) return;
+      const updatedFiles = getClientFiles();
+      if (!updatedFiles[cleanName]) {
+        updatedFiles[cleanName] = {
+          perms: '0644',
+          updated: new Date().toISOString().slice(0, 10),
+          content: `# ${cleanName}\n`
+        };
+        saveClientFiles(updatedFiles);
+      }
+      selectedFileName = cleanName;
+      renderHomeConsole();
+      CartEngine.showToast(`Opened ${cleanName}`, 'info');
+    });
+
+    // Configuration form interactions
+    document.getElementById('console-config-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nextCfg = {
+        phpVersion: document.getElementById('cfg-php-version')?.value || '8.3',
+        nodeRuntime: document.getElementById('cfg-node-runtime')?.value || 'Node.js 22 LTS',
+        litespeedCache: !!document.getElementById('cfg-litespeed')?.checked,
+        http3Brotli: !!document.getElementById('cfg-http3')?.checked,
+        forceHttps: !!document.getElementById('cfg-https')?.checked,
+        backupSchedule: document.getElementById('cfg-backup-schedule')?.value || 'Daily (02:00 UTC)',
+        whoisPrivacy: !!document.getElementById('cfg-whois')?.checked,
+        registrarLock: !!document.getElementById('cfg-lock')?.checked,
+        autoRenew: !!document.getElementById('cfg-autorenew')?.checked,
+        sshAccess: !!document.getElementById('cfg-ssh')?.checked,
+        ns1: (document.getElementById('cfg-ns1')?.value || 'ns1.dphost.com').trim(),
+        ns2: (document.getElementById('cfg-ns2')?.value || 'ns2.dphost.com').trim()
+      };
+      saveClientConfig(nextCfg);
+      CartEngine.showToast('Server & domain configuration saved!', 'success');
+    });
+
+    document.getElementById('console-reset-cfg-btn')?.addEventListener('click', () => {
+      saveClientConfig(getDefaultConfig());
+      renderHomeConsole();
+      CartEngine.showToast('Configuration reset to recommended defaults.', 'info');
+    });
   }
 
   function init() {
@@ -848,6 +1562,7 @@ const AuthEngine = (() => {
     apiFetch,
     wakeServer,
     openPortalModal,
+    refreshPortal: refreshOrders,
     getCurrentUser,
     setCustomApiBase
   };

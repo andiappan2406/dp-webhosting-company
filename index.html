@@ -403,6 +403,9 @@
       </div>
     </section>
 
+    <!-- ==================== WIDE HOME-PAGE EXECUTIVE CLIENT CONSOLE ==================== -->
+    <section class="section client-console-section" id="client-console-section" style="display:none;" aria-label="Executive Client Console"></section>
+
     <!-- ==================== MEDIA TRUST STRIP ==================== -->
     <div class="trust-strip-wrapper">
       <div class="container trust-strip-inner">
@@ -1462,6 +1465,7 @@
           &copy; 2026 DP Web Hosting &amp; Domain Registrar Company. All rights reserved. ICANN Accredited ID: 89410.
         </div>
         <div style="display:flex; gap:1.5rem; flex-wrap:wrap;">
+          <a href="/admin.html">Admin Portal</a>
           <a href="#">Privacy Policy</a>
           <a href="#">Enterprise MSA</a>
           <a href="#">ICANN Registrant Rights</a>
@@ -1632,6 +1636,15 @@
     <div id="portal-modal-body"></div>
   </dialog>
 
+  <!-- 3. CLIENT BILL SETTLEMENT MODAL (?payBill=...&token=...) -->
+  <dialog id="bill-pay-modal" aria-labelledby="bill-pay-title">
+    <div class="modal-header">
+      <h3 id="bill-pay-title">Bill Settlement &amp; Receipt</h3>
+      <button class="modal-close" id="close-bill-pay-btn" aria-label="Close Bill Payment">&times;</button>
+    </div>
+    <div id="bill-pay-modal-body"></div>
+  </dialog>
+
   <!-- ==================== FLOATING LIVE CONCIERGE CHAT ==================== -->
   <div class="chat-fab" id="chat-fab" aria-label="Open Live Concierge Chat" title="Chat with Cloud Architect">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -1679,6 +1692,7 @@
   <script src="js/cart.js"></script>
   <script src="js/domain-search.js"></script>
   <script src="js/auth.js"></script>
+  <script src="js/billing.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
