@@ -92,6 +92,7 @@ function sanitizeBill(bill, { includeToken = false, baseUrl = '' } = {}) {
     clientName: bill.clientName || '',
     email: bill.email,
     phone: bill.phone || '',
+    serviceCategory: bill.serviceCategory || 'Cloud Services',
     description: bill.description,
     billingPeriod: bill.billingPeriod || '',
     currency: bill.currency,
@@ -170,6 +171,7 @@ function createBill(input = {}) {
     clientName: String(input.clientName || linked?.name || email.split('@')[0]).trim().slice(0, 100),
     email,
     phone: String(input.phone || linked?.phone || '').trim().slice(0, 30),
+    serviceCategory: String(input.serviceCategory || 'Cloud Services').trim().slice(0, 40),
     description,
     billingPeriod: String(input.billingPeriod || '').trim().slice(0, 60),
     currency,
@@ -354,6 +356,62 @@ function getBillingSummary() {
   return totals;
 }
 
+function ensureSeededBills() {
+  if (state.bills.length > 0) return false;
+
+  const client = findClientByIdentifier('hrmasalas2406');
+  if (!client) return false;
+
+  const offsetDate = (days) => new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
+
+  const presets = [
+    {
+      clientUsername: client.username,
+      clientName: client.name,
+      email: client.email,
+      phone: client.phone,
+      serviceCategory: 'Domains',
+      description: 'Domain Renewal & WHOIS Privacy — hrmasalas.in',
+      billingPeriod: '1 Year Renewal',
+      currency: 'INR',
+      subtotal: 1200,
+      taxRate: 18,
+      dueDate: offsetDate(7)
+    },
+    {
+      clientUsername: client.username,
+      clientName: client.name,
+      email: client.email,
+      phone: client.phone,
+      serviceCategory: 'Server',
+      description: 'Cloud Server + Managed Database (NVMe 4 vCPU)',
+      billingPeriod: 'Monthly — Dec 2026',
+      currency: 'INR',
+      subtotal: 4500,
+      taxRate: 18,
+      dueDate: offsetDate(3)
+    },
+    {
+      clientUsername: client.username,
+      clientName: client.name,
+      email: client.email,
+      phone: client.phone,
+      serviceCategory: 'SEO',
+      description: 'Search Engine Optimisation (Google & Local SEO)',
+      billingPeriod: 'Quarterly Retainer',
+      currency: 'INR',
+      subtotal: 4000,
+      taxRate: 18,
+      dueDate: offsetDate(-3)
+    }
+  ];
+
+  for (const p of presets) {
+    createBill(p);
+  }
+  return true;
+}
+
 function startAutoBillReminderLoop() {
   if (!config.autoBillReminders) return;
   setInterval(async () => {
@@ -384,5 +442,6 @@ module.exports = {
   collectDueBills,
   getUserBills,
   getBillingSummary,
+  ensureSeededBills,
   startAutoBillReminderLoop
 };

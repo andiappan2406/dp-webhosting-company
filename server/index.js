@@ -40,6 +40,7 @@ const {
   collectDueBills,
   getUserBills,
   getBillingSummary,
+  ensureSeededBills,
   startAutoBillReminderLoop
 } = require('./billing');
 
@@ -970,12 +971,30 @@ app.get('/favicon.ico', (req, res) => {
   res.sendFile(path.join(ROOT_DIR, 'assets', 'images', 'favicon.png'));
 });
 
+app.get('/59648df9fbacfdf7bca0ec64eee27c53.txt', (req, res) => {
+  res.sendFile(path.join(ROOT_DIR, '59648df9fbacfdf7bca0ec64eee27c53.txt'));
+});
+
+function serveHtmlFile(res, filename) {
+  const filePath = path.join(ROOT_DIR, filename);
+  if (config.maintenanceMode) {
+    return res.sendFile(filePath);
+  }
+  const fs = require('node:fs');
+  let html = fs.readFileSync(filePath, 'utf8');
+  html = html.replace(
+    '</head>',
+    '<style>#maintenance-screen{display:none!important;}body.maintenance-active{overflow:auto!important;}</style></head>'
+  );
+  res.type('html').send(html);
+}
+
 app.get(['/admin', '/admin.html'], (req, res) => {
-  res.sendFile(path.join(ROOT_DIR, 'admin.html'));
+  serveHtmlFile(res, 'admin.html');
 });
 
 app.get('/', (req, res) => {
-  res.sendFile(path.join(ROOT_DIR, 'index.html'));
+  serveHtmlFile(res, 'index.html');
 });
 
 /* ==========================================================================
@@ -1002,6 +1021,9 @@ async function boot() {
   const hydrated = await initRemoteStore();
   if (hydrated) {
     console.log(`[convex] Hydrated persistent cloud state from ${config.convexUrl}`);
+  }
+  if (ensureSeededBills()) {
+    console.log('[billing] Seeded initial service bill dues (Domains, Server, SEO).');
   }
   app.listen(config.port, '0.0.0.0', () => {
     console.log(
