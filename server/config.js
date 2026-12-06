@@ -1,20 +1,22 @@
 const crypto = require('node:crypto');
 const path = require('node:path');
 
-// Load .env manually if present (zero extra dependency)
+// Load .env.local then .env manually if present (zero extra dependency)
 const fs = require('node:fs');
-const envPath = path.resolve(__dirname, '..', '.env');
-if (fs.existsSync(envPath)) {
-  const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/);
-  for (const line of lines) {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith('#')) continue;
-    const eqIndex = trimmed.indexOf('=');
-    if (eqIndex === -1) continue;
-    const key = trimmed.slice(0, eqIndex).trim();
-    const val = trimmed.slice(eqIndex + 1).trim().replace(/^["']|["']$/g, '');
-    if (!(key in process.env)) {
-      process.env[key] = val;
+for (const filename of ['.env.local', '.env']) {
+  const envPath = path.resolve(__dirname, '..', filename);
+  if (fs.existsSync(envPath)) {
+    const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/);
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('#')) continue;
+      const eqIndex = trimmed.indexOf('=');
+      if (eqIndex === -1) continue;
+      const key = trimmed.slice(0, eqIndex).trim();
+      const val = trimmed.slice(eqIndex + 1).trim().replace(/^["']|["']$/g, '');
+      if (!(key in process.env)) {
+        process.env[key] = val;
+      }
     }
   }
 }
@@ -34,6 +36,31 @@ const config = {
   smtpSecure: process.env.SMTP_SECURE === 'true',
   smtpUser: process.env.SMTP_USER || '',
   smtpPass: process.env.SMTP_PASS || '',
+
+  // Billing collection & dedicated admin portal controls
+  adminUsername: process.env.ADMIN_USERNAME || 'dpadmin',
+  adminEmail: (process.env.ADMIN_EMAIL || 'admin@dpweb.in').toLowerCase(),
+  adminPassword: process.env.ADMIN_PASSWORD || '',
+  adminPasswordHash: process.env.ADMIN_PASSWORD_HASH || '',
+  billingAdminKey: process.env.BILLING_ADMIN_KEY || '',
+  billingAdminEmails: (process.env.BILLING_ADMIN_EMAILS || '')
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean),
+  appBaseUrl: process.env.APP_BASE_URL || process.env.RENDER_EXTERNAL_URL || '',
+  upiId: process.env.BILLING_UPI_ID || '',
+  upiPayeeName: process.env.BILLING_UPI_PAYEE || 'DP Web Hosting',
+  autoBillReminders: process.env.AUTO_BILL_REMINDERS !== 'false',
+  billReminderIntervalMs: Math.max(
+    15 * 60 * 1000,
+    parseInt(process.env.BILL_REMINDER_INTERVAL_MS || String(6 * 60 * 60 * 1000), 10)
+  ),
+
+  // Convex cloud database persistence
+  convexUrl: process.env.CONVEX_URL || 'https://gallant-bulldog-825.ap-southeast-2.convex.cloud',
+  convexSiteUrl: process.env.CONVEX_SITE_URL || 'https://gallant-bulldog-825.ap-southeast-2.convex.site',
+  convexSyncSecret: process.env.CONVEX_SYNC_SECRET || '',
+  disableConvex: process.env.DISABLE_CONVEX === 'true',
 
   // Allow returning preview OTP when no external mail provider is configured
   allowDevOtpPreview: process.env.ALLOW_DEV_OTP_PREVIEW !== 'false',

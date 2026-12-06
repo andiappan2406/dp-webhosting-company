@@ -46,7 +46,7 @@ function verifyPassword(password, storedHash) {
   }
 }
 
-function createSessionToken({ email, username, name, role }) {
+function createSessionToken({ email, username, name, role, scope }) {
   const subject = email || username;
   const header = base64UrlEncode(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
   const payload = base64UrlEncode(
@@ -55,6 +55,7 @@ function createSessionToken({ email, username, name, role }) {
       username: username || '',
       email: email || '',
       role: role || 'client',
+      scope: scope || 'client',
       name: name || username || (email ? email.split('@')[0] : 'Client'),
       iat: Date.now(),
       exp: Date.now() + config.sessionTtlMs
@@ -64,6 +65,16 @@ function createSessionToken({ email, username, name, role }) {
     crypto.createHmac('sha256', config.authSecret).update(`${header}.${payload}`).digest()
   );
   return `${header}.${payload}.${sig}`;
+}
+
+function createAdminSessionToken({ username, email, name }) {
+  return createSessionToken({
+    username: username || 'dpadmin',
+    email: email || 'admin@dpweb.in',
+    name: name || 'DPWeb Executive Admin',
+    role: 'admin',
+    scope: 'admin'
+  });
 }
 
 function verifySessionToken(token) {
@@ -123,6 +134,22 @@ function extractRequestUser(req) {
   return null;
 }
 
+function extractAdminRequestUser(req) {
+  const authHeader = req.headers.authorization || '';
+  if (authHeader.startsWith('Bearer ')) {
+    const token = authHeader.slice(7).trim();
+    const user = verifySessionToken(token);
+    if (user && user.role === 'admin') return user;
+  }
+
+  const cookies = parseCookies(req.headers.cookie);
+  if (cookies.dp_admin_session) {
+    const admin = verifySessionToken(cookies.dp_admin_session);
+    if (admin && admin.role === 'admin') return admin;
+  }
+  return null;
+}
+
 function isValidEmail(email) {
   return typeof email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim()) && email.length <= 254;
 }
@@ -133,7 +160,9 @@ module.exports = {
   hashPassword,
   verifyPassword,
   createSessionToken,
+  createAdminSessionToken,
   verifySessionToken,
   extractRequestUser,
+  extractAdminRequestUser,
   isValidEmail
 };

@@ -1,4 +1,56 @@
-const SEEDED_CLIENTS = [
+const crypto = require('node:crypto');
+const config = require('./config');
+const { verifyPassword } = require('./auth');
+
+const DEFAULT_ADMIN = {
+  username: 'dpadmin',
+  email: 'admin@dpweb.in',
+  name: 'DPWeb Executive Admin',
+  // Salted scrypt hash for seeded admin credential (plaintext never stored in source)
+  passwordHash:
+    '7beb01d2c0eb5f34cf836ab99549d824:993869c375eba98cb0741eb64fd46112f653bd23e582a193b046e0db540e6dc1d452c3707c6095b4b055c03f18ea00083ff1fa0fb3c115aa3606d7537cfd07e0',
+  role: 'admin'
+};
+
+function verifyAdminCredentials(identifier, password) {
+  const cleanId = String(identifier || '').trim().toLowerCase();
+  const pwd = String(password || '');
+  if (!cleanId || !pwd) return null;
+
+  const expectedUsername = String(config.adminUsername || DEFAULT_ADMIN.username).trim().toLowerCase();
+  const expectedEmail = String(config.adminEmail || DEFAULT_ADMIN.email).trim().toLowerCase();
+  const idMatches = cleanId === expectedUsername || cleanId === expectedEmail;
+  if (!idMatches) return null;
+
+  if (config.adminPassword) {
+    const a = Buffer.from(pwd);
+    const b = Buffer.from(config.adminPassword);
+    if (a.length === b.length && crypto.timingSafeEqual(a, b)) {
+      return {
+        username: expectedUsername,
+        email: expectedEmail,
+        name: DEFAULT_ADMIN.name,
+        role: 'admin'
+      };
+    }
+    return null;
+  }
+
+  const hashToCheck = config.adminPasswordHash || DEFAULT_ADMIN.passwordHash;
+  if (verifyPassword(pwd, hashToCheck)) {
+    return {
+      username: expectedUsername,
+      email: expectedEmail,
+      name: DEFAULT_ADMIN.name,
+      role: 'admin'
+    };
+  }
+  return null;
+}
+
+const SEEDED_CLIENTS = [];
+/*
+const REMOVED_SEEDED_CLIENTS = [
   {
     username: 'hrmasalas2406',
     name: 'Karuppiah Vijay (HR Masalas)',
@@ -97,6 +149,7 @@ const SEEDED_CLIENTS = [
     ]
   }
 ];
+*/
 
 function getAllClients() {
   const extraRaw = process.env.CLIENT_CREDENTIALS_JSON;
@@ -134,8 +187,32 @@ function getClientInvoices(identifier) {
   return client && Array.isArray(client.invoices) ? client.invoices : [];
 }
 
+function getClientDirectory() {
+  return getAllClients().map((c) => {
+    const invoices = Array.isArray(c.invoices) ? c.invoices : [];
+    const totalInvoicedINR = invoices.reduce((sum, inv) => sum + Number(inv.totalINR || 0), 0);
+    return {
+      username: c.username,
+      name: c.name,
+      email: c.email,
+      phone: c.phone || '',
+      address: c.address || '',
+      domains: (c.domains || []).map((d) => ({
+        domain: d.domain,
+        status: d.status,
+        expiresAt: d.expiresAt
+      })),
+      invoiceCount: invoices.length,
+      totalInvoicedINR,
+      invoices
+    };
+  });
+}
+
 module.exports = {
+  verifyAdminCredentials,
   findClientByIdentifier,
   getClientDomains,
-  getClientInvoices
+  getClientInvoices,
+  getClientDirectory
 };

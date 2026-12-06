@@ -11,6 +11,18 @@ services:
         value: production
       - key: AUTH_SECRET
         generateValue: true
+      - key: BILLING_ADMIN_KEY
+        generateValue: true
+      - key: AUTO_BILL_REMINDERS
+        value: "true"
+      - key: CONVEX_URL
+        value: https://gallant-bulldog-825.ap-southeast-2.convex.cloud
+      - key: CONVEX_SITE_URL
+        value: https://gallant-bulldog-825.ap-southeast-2.convex.site
+      - key: BILLING_ADMIN_KEY
+        generateValue: true
+      - key: AUTO_BILL_REMINDERS
+        value: "true"
       - key: MAIL_FROM
         value: DP Host Concierge <onboarding@resend.dev>
       - key: RESEND_API_KEY

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>dpweb | Executive Admin & Billing Collection Portal</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" href="assets/images/favicon.png">
+  <link rel="shortcut icon" type="image/png" href="assets/images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body {
+      background: var(--bg-page);
+      min-height: 100vh;
+    }
+    .admin-topbar {
+      background: linear-gradient(135deg, #071e16 0%, #0f3d2e 100%);
+      color: #ffffff;
+      border-bottom: 1px solid rgba(243, 196, 77, 0.25);
+      padding: 0.9rem 0;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .admin-topbar-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .admin-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      text-decoration: none;
+      color: #ffffff;
+    }
+    .admin-brand img {
+      width: 38px;
+      height: 38px;
+      object-fit: contain;
+      background: #ffffff;
+      padding: 4px;
+      border-radius: 10px;
+    }
+    .admin-login-shell {
+      max-width: 460px;
+      margin: 4.5rem auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    .admin-login-head {
+      background: linear-gradient(135deg, #0f3d2e, #071e16);
+      color: #ffffff;
+      padding: 1.65rem 1.75rem;
+      border-bottom: 2px solid #d9a326;
+    }
+    .admin-login-body {
+      padding: 1.75rem;
+    }
+    .admin-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+    .admin-kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.15rem 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .admin-kpi-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+    .admin-kpi-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--color-primary);
+      margin-top: 0.3rem;
+    }
+    .admin-nav-tabs {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 0.75rem;
+    }
+    .admin-panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.35rem;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.5rem;
+    }
+    .admin-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+    .admin-table-wrap {
+      overflow-x: auto;
+    }
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    .admin-table th {
+      text-align: left;
+      padding: 0.65rem 0.75rem;
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+    }
+    .admin-table td {
+      padding: 0.75rem;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: middle;
+    }
+    @media (max-width: 960px) {
+      .admin-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="admin-topbar">
+    <div class="container admin-topbar-inner">
+      <a href="/admin.html" class="admin-brand">
+        <img src="assets/images/dpweb-mark.png" alt="dpweb">
+        <div>
+          <div style="font-weight:800;font-size:1.1rem;line-height:1.1;">dp<span style="color:#f3c44d;">web</span> Admin</div>
+          <div style="font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:#ebd089;">Billing Collection &amp; Control Desk</div>
+        </div>
+      </a>
+
+      <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;">
+        <span id="admin-server-badge" class="badge" style="background:rgba(255,255,255,0.12);color:#ffffff;border:1px solid rgba(255,255,255,0.2);">Checking Server...</span>
+        <a href="/" class="btn btn-secondary btn-sm" style="background:rgba(255,255,255,0.1);color:#ffffff;border-color:rgba(255,255,255,0.22);">
+          &larr; Storefront
+        </a>
+        <button type="button" id="admin-refresh-btn" class="btn btn-secondary btn-sm" style="display:none;">
+          Refresh Data
+        </button>
+        <button type="button" id="admin-signout-btn" class="btn btn-primary btn-sm" style="display:none;background:#f3c44d;color:#08241a;">
+          Sign Out
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding-bottom:3.5rem;">
+    <!-- VIEW 1: DEDICATED ADMIN LOGIN -->
+    <section id="admin-login-section">
+      <div class="admin-login-shell">
+        <div class="admin-login-head">
+          <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#f3c44d;margin-bottom:4px;">Restricted Operator Access</div>
+          <h1 style="font-size:1.45rem;margin:0;color:#ffffff;">Executive Admin Sign In</h1>
+          <p style="font-size:0.84rem;color:rgba(255,255,255,0.8);margin:6px 0 0;">Manage client bills, dispatch payment collection emails, and inspect orders &amp; receipts.</p>
+        </div>
+
+        <div class="admin-login-body">
+          <div style="display:flex;gap:0.4rem;background:var(--bg-surface);padding:0.3rem;border-radius:var(--radius-sm);border:1px solid var(--border-subtle);margin-bottom:1.1rem;">
+            <button type="button" id="admin-tab-creds" class="btn btn-sm btn-primary" style="flex:1;border:none;">Admin Credentials</button>
+            <button type="button" id="admin-tab-key" class="btn btn-sm btn-ghost" style="flex:1;border:none;">Admin Passkey</button>
+          </div>
+
+          <div id="admin-login-error" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:0.7rem 0.85rem;border-radius:var(--radius-sm);font-size:0.83rem;margin-bottom:1rem;"></div>
+
+          <form id="admin-creds-form">
+            <div style="margin-bottom:0.9rem;">
+              <label style="font-size:0.8rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px;">Admin ID or Email</label>
+              <input type="text" id="admin-id-input" class="form-control" placeholder="dpadmin or admin@dpweb.in" autocomplete="username" required>
+            </div>
+            <div style="margin-bottom:1.15rem;">
+              <label style="font-size:0.8rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px;">Admin Password</label>
+              <input type="password" id="admin-pwd-input" class="form-control" placeholder="••••••••••••" autocomplete="current-password" required>
+            </div>
+            <button type="submit" id="admin-creds-submit" class="btn btn-primary" style="width:100%;padding:0.85rem;">
+              Sign In to Admin Console
+            </button>
+          </form>
+
+          <form id="admin-key-form" style="display:none;">
+            <div style="margin-bottom:1.15rem;">
+              <label style="font-size:0.8rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px;">BILLING_ADMIN_KEY Passkey</label>
+              <input type="password" id="admin-passkey-input" class="form-control" placeholder="Enter server BILLING_ADMIN_KEY" required>
+            </div>
+            <button type="submit" id="admin-key-submit" class="btn btn-primary" style="width:100%;padding:0.85rem;">
+              Authorize via Passkey
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: EXECUTIVE ADMIN CONSOLE -->
+    <section id="admin-dashboard-section" style="display:none;padding-top:1.5rem;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;flex-wrap:wrap;">
+        <div>
+          <div class="section-tag" style="margin-bottom:0.4rem;">Executive Operations</div>
+          <h2 style="margin:0;font-size:1.7rem;">Billing Collection &amp; Infrastructure Desk</h2>
+          <p id="admin-signed-in-label" style="margin:4px 0 0;font-size:0.86rem;color:var(--text-secondary);"></p>
+        </div>
+        <button type="button" id="admin-collect-due-top-btn" class="btn btn-primary">
+          Collect All Due Bills (Email Reminders)
+        </button>
+      </div>
+
+      <div id="admin-kpi-grid" class="admin-kpi-grid"></div>
+
+      <div id="admin-dispatch-banner" style="display:none;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:var(--radius-md);padding:0.95rem 1.15rem;margin-bottom:1.25rem;font-size:0.85rem;"></div>
+
+      <div class="admin-nav-tabs">
+        <button type="button" class="btn btn-sm btn-primary admin-section-tab" data-tab="collection">Bill Collection &amp; Mailing</button>
+        <button type="button" class="btn btn-sm btn-secondary admin-section-tab" data-tab="logs">Mail Dispatch Logs</button>
+        <button type="button" class="btn btn-sm btn-secondary admin-section-tab" data-tab="clients">Clients &amp; Invoices</button>
+        <button type="button" class="btn btn-sm btn-secondary admin-section-tab" data-tab="orders">Orders &amp; Subscribers</button>
+      </div>
+
+      <div id="admin-tab-content"></div>
+    </section>
+  </main>
+
+  <div class="toast-container" id="toast-container"></div>
+  <script src="js/admin.js"></script>
+</body>
+</html>

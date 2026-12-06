@@ -2,17 +2,46 @@ const crypto = require('node:crypto');
 const path = require('node:path');
 const express = require('express');
 const config = require('./config');
-const { state, otpChallenges, saveStore } = require('./store');
-const { getConfiguredProvider, sendOtpEmail, sendOrderConfirmationEmail } = require('./mailer');
+const { state, otpChallenges, saveStore, initRemoteStore, getConvexStatus } = require('./store');
+const {
+  getConfiguredProvider,
+  sendOtpEmail,
+  sendOrderConfirmationEmail,
+  sendInvoiceCopyEmail
+} = require('./mailer');
 const {
   hashOtp,
   generateSixDigitOtp,
   verifyPassword,
   createSessionToken,
+  createAdminSessionToken,
   extractRequestUser,
+  extractAdminRequestUser,
   isValidEmail
 } = require('./auth');
-const { findClientByIdentifier, getClientDomains, getClientInvoices } = require('./clients');
+const {
+  verifyAdminCredentials,
+  findClientByIdentifier,
+  getClientDomains,
+  getClientInvoices,
+  getClientDirectory
+} = require('./clients');
+const {
+  isValidAdminKey,
+  isBillingAdminRequest,
+  resolveBaseUrl,
+  verifyPaymentToken,
+  refreshOverdueStatuses,
+  sanitizeBill,
+  recordEmailLog,
+  createBill,
+  dispatchBillEmail,
+  settleBill,
+  collectDueBills,
+  getUserBills,
+  getBillingSummary,
+  startAutoBillReminderLoop
+} = require('./billing');
 
 const loginAttempts = new Map(); // identifier -> { count, lockedUntil }
 
@@ -31,7 +60,7 @@ app.use((req, res, next) => {
       res.setHeader('Access-Control-Allow-Origin', origin);
       res.setHeader('Vary', 'Origin');
       res.setHeader('Access-Control-Allow-Credentials', 'true');
-      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-admin-key');
       res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
     }
   }
@@ -60,6 +89,25 @@ function clearSessionCookie(res, req) {
   );
 }
 
+function setAdminSessionCookie(res, token, req) {
+  const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https';
+  const sameSite = isHttps ? 'None; Secure' : 'Lax';
+  const maxAgeSec = Math.floor(config.sessionTtlMs / 1000);
+  res.setHeader(
+    'Set-Cookie',
+    `dp_admin_session=${encodeURIComponent(token)}; Path=/; HttpOnly; Max-Age=${maxAgeSec}; SameSite=${sameSite}`
+  );
+}
+
+function clearAdminSessionCookie(res, req) {
+  const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https';
+  const sameSite = isHttps ? 'None; Secure' : 'Lax';
+  res.setHeader(
+    'Set-Cookie',
+    `dp_admin_session=; Path=/; HttpOnly; Max-Age=0; SameSite=${sameSite}`
+  );
+}
+
 /* ==========================================================================
    HEALTH & ANTI-SLEEP PING ENDPOINTS (Render Free Plan Optimized)
    ========================================================================== */
@@ -75,6 +123,7 @@ app.get('/api/health', (req, res) => {
     lastPingAt: state.pingStats.lastPingAt,
     totalPings: state.pingStats.totalPings,
     mailProvider: getConfiguredProvider(),
+    convex: getConvexStatus(),
     timestamp: new Date().toISOString()
   });
 });
@@ -262,21 +311,25 @@ app.post('/api/auth/verify-otp', (req, res) => {
   const nowIso = new Date().toISOString();
   const existingUser = state.users[email];
   const displayName = challenge.name || existingUser?.name || email.split('@')[0];
+  const isAdmin = config.billingAdminEmails.includes(email);
 
   state.users[email] = {
     email,
     name: displayName,
+    role: isAdmin ? 'admin' : existingUser?.role || 'client',
     createdAt: existingUser?.createdAt || nowIso,
     lastLoginAt: nowIso
   };
   saveStore();
 
-  const token = createSessionToken({ email, name: displayName });
+  const token = createSessionToken({ email, name: displayName, role: state.users[email].role });
   setSessionCookie(res, token, req);
 
   const userOrders = state.orders.filter((o) => o.email === email).reverse();
   const domains = getClientDomains(email);
   const invoices = getClientInvoices(email);
+  const baseUrl = resolveBaseUrl(req);
+  const bills = getUserBills(email).map((b) => sanitizeBill(b, { includeToken: true, baseUrl }));
 
   return res.json({
     ok: true,
@@ -284,7 +337,8 @@ app.post('/api/auth/verify-otp', (req, res) => {
     user: state.users[email],
     orders: userOrders,
     domains,
-    invoices
+    invoices,
+    bills
   });
 });
 
@@ -352,6 +406,10 @@ app.post('/api/auth/login', (req, res) => {
   const userOrders = state.orders
     .filter((o) => o.email === userKey || (o.username && o.username === client.username))
     .reverse();
+  const baseUrl = resolveBaseUrl(req);
+  const bills = getUserBills(userKey, client.username).map((b) =>
+    sanitizeBill(b, { includeToken: true, baseUrl })
+  );
 
   return res.json({
     ok: true,
@@ -359,7 +417,8 @@ app.post('/api/auth/login', (req, res) => {
     user: publicUser,
     orders: userOrders,
     domains: client.domains || [],
-    invoices: client.invoices || []
+    invoices: client.invoices || [],
+    bills
   });
 });
 
@@ -377,6 +436,7 @@ app.get('/api/auth/me', (req, res) => {
     name: seeded?.name || session.name || userKey.split('@')[0],
     phone: seeded?.phone || '',
     address: seeded?.address || '',
+    role: session.role || seeded?.role || 'client',
     lastLoginAt: new Date().toISOString()
   };
   const userOrders = state.orders
@@ -388,6 +448,10 @@ app.get('/api/auth/me', (req, res) => {
     .reverse();
   const domains = getClientDomains(session.username || userKey);
   const invoices = getClientInvoices(session.username || userKey);
+  const baseUrl = resolveBaseUrl(req);
+  const bills = getUserBills(user.email || userKey, user.username || session.username).map((b) =>
+    sanitizeBill(b, { includeToken: true, baseUrl })
+  );
 
   return res.json({
     authenticated: true,
@@ -395,6 +459,7 @@ app.get('/api/auth/me', (req, res) => {
     orders: userOrders,
     domains,
     invoices,
+    bills,
     server: {
       uptimeSeconds: Math.floor(process.uptime()),
       totalPings: state.pingStats.totalPings,
@@ -475,7 +540,361 @@ app.get('/api/orders', (req, res) => {
     .reverse();
   const domains = getClientDomains(session.username || email);
   const invoices = getClientInvoices(session.username || email);
-  res.json({ ok: true, orders, domains, invoices });
+  const baseUrl = resolveBaseUrl(req);
+  const bills = getUserBills(email, session.username).map((b) =>
+    sanitizeBill(b, { includeToken: true, baseUrl })
+  );
+  res.json({ ok: true, orders, domains, invoices, bills });
+});
+
+/* ==========================================================================
+   BILLING COLLECTION MAILING SYSTEM APIs
+   ========================================================================== */
+function requireBillingAdmin(req, res, next) {
+  const adminSession = extractAdminRequestUser(req) || extractRequestUser(req);
+  if (isBillingAdminRequest(req, adminSession)) {
+    req.billingSession = adminSession;
+    return next();
+  }
+  return res.status(401).json({ error: 'Administrator sign-in required.' });
+}
+
+/* ==========================================================================
+   DEDICATED ADMIN AUTHENTICATION & EXECUTIVE OVERVIEW (/admin)
+   ========================================================================== */
+const adminLoginAttempts = new Map();
+
+app.post('/api/admin/login', (req, res) => {
+  const identifier = String(req.body?.identifier || req.body?.username || '').trim().toLowerCase();
+  const password = String(req.body?.password || '');
+  const adminKey = String(req.body?.adminKey || '');
+
+  const rateKey = identifier || 'passkey';
+  const now = Date.now();
+  const attempt = adminLoginAttempts.get(rateKey);
+  if (attempt && attempt.lockedUntil > now) {
+    const waitMin = Math.ceil((attempt.lockedUntil - now) / 60000);
+    return res.status(429).json({
+      error: `Too many failed admin attempts. Retry in ${waitMin} minute(s).`
+    });
+  }
+
+  let adminUser = null;
+  if (adminKey && isValidAdminKey(adminKey)) {
+    adminUser = {
+      username: config.adminUsername || 'dpadmin',
+      email: config.adminEmail || 'admin@dpweb.in',
+      name: 'DPWeb Executive Admin (Key)',
+      role: 'admin'
+    };
+  } else if (identifier && password) {
+    adminUser = verifyAdminCredentials(identifier, password);
+  }
+
+  if (!adminUser) {
+    const nextCount = (attempt?.count || 0) + 1;
+    adminLoginAttempts.set(rateKey, {
+      count: nextCount,
+      lockedUntil: nextCount >= 5 ? now + 5 * 60 * 1000 : 0
+    });
+    return res.status(401).json({ error: 'Invalid admin credentials or passkey.' });
+  }
+
+  adminLoginAttempts.delete(rateKey);
+  const token = createAdminSessionToken(adminUser);
+  setAdminSessionCookie(res, token, req);
+
+  return res.json({
+    ok: true,
+    token,
+    admin: adminUser,
+    mailProvider: getConfiguredProvider()
+  });
+});
+
+app.get('/api/admin/me', (req, res) => {
+  const admin = extractAdminRequestUser(req);
+  if (!admin && !isValidAdminKey(String(req.headers['x-admin-key'] || ''))) {
+    return res.status(401).json({ authenticated: false });
+  }
+  return res.json({
+    authenticated: true,
+    admin: admin || {
+      username: config.adminUsername || 'dpadmin',
+      email: config.adminEmail || 'admin@dpweb.in',
+      name: 'DPWeb Executive Admin',
+      role: 'admin'
+    },
+    server: {
+      uptimeSeconds: Math.floor(process.uptime()),
+      totalPings: state.pingStats.totalPings,
+      mailProvider: getConfiguredProvider(),
+      autoBillReminders: config.autoBillReminders
+    }
+  });
+});
+
+app.post('/api/admin/logout', (req, res) => {
+  clearAdminSessionCookie(res, req);
+  res.json({ ok: true });
+});
+
+app.get('/api/admin/overview', requireBillingAdmin, (req, res) => {
+  refreshOverdueStatuses();
+  const baseUrl = resolveBaseUrl(req);
+  res.json({
+    ok: true,
+    bills: state.bills.map((b) => sanitizeBill(b, { includeToken: true, baseUrl })),
+    summary: getBillingSummary(),
+    emailLogs: state.emailLogs.slice(0, 100),
+    clients: getClientDirectory(),
+    orders: state.orders.slice().reverse().slice(0, 100),
+    subscribers: state.subscribers.slice().reverse().slice(0, 200),
+    users: Object.values(state.users).slice(0, 200),
+    server: {
+      mailProvider: getConfiguredProvider(),
+      upiId: config.upiId,
+      autoBillReminders: config.autoBillReminders,
+      uptimeSeconds: Math.floor(process.uptime()),
+      totalPings: state.pingStats.totalPings,
+      convex: getConvexStatus()
+    }
+  });
+});
+
+app.post('/api/billing/admin/verify', (req, res) => {
+  const session = extractRequestUser(req);
+  const bodyKey = typeof req.body?.adminKey === 'string' ? req.body.adminKey : '';
+  const headerKey = typeof req.headers['x-admin-key'] === 'string' ? req.headers['x-admin-key'] : '';
+  const candidate = bodyKey || headerKey;
+
+  if (!config.billingAdminKey && config.billingAdminEmails.length === 0) {
+    return res.status(503).json({
+      ok: false,
+      configured: false,
+      error: 'BILLING_ADMIN_KEY is not set on server. Configure BILLING_ADMIN_KEY in environment variables.'
+    });
+  }
+
+  if ((session && session.role === 'admin') || isValidAdminKey(candidate)) {
+    return res.json({ ok: true, configured: true, mailProvider: getConfiguredProvider() });
+  }
+
+  return res.status(401).json({ ok: false, configured: true, error: 'Invalid Billing Admin passkey.' });
+});
+
+app.get('/api/billing/admin/bills', requireBillingAdmin, (req, res) => {
+  refreshOverdueStatuses();
+  const baseUrl = resolveBaseUrl(req);
+  res.json({
+    ok: true,
+    bills: state.bills.map((b) => sanitizeBill(b, { includeToken: true, baseUrl })),
+    summary: getBillingSummary(),
+    emailLogs: state.emailLogs.slice(0, 60),
+    mailProvider: getConfiguredProvider(),
+    upiId: config.upiId,
+    clients: getClientDirectory()
+  });
+});
+
+app.post('/api/billing/admin/bills', requireBillingAdmin, async (req, res) => {
+  try {
+    const bill = createBill(req.body || {});
+    const sendNow = req.body?.sendNow !== false;
+    let emailDispatch = null;
+
+    if (sendNow) {
+      emailDispatch = await dispatchBillEmail({
+        bill,
+        baseUrl: resolveBaseUrl(req),
+        reminderType: bill.status === 'Overdue' ? 'overdue' : 'initial'
+      });
+    }
+
+    return res.status(201).json({
+      ok: true,
+      bill: sanitizeBill(bill, { includeToken: true, baseUrl: resolveBaseUrl(req) }),
+      emailDispatch
+    });
+  } catch (err) {
+    return res.status(400).json({ error: err.message || 'Could not create billing request.' });
+  }
+});
+
+app.post('/api/billing/admin/bills/:billId/remind', requireBillingAdmin, async (req, res) => {
+  const bill = state.bills.find((b) => b.billId === req.params.billId);
+  if (!bill) {
+    return res.status(404).json({ error: 'Bill not found.' });
+  }
+  if (bill.status === 'Paid') {
+    return res.status(400).json({ error: 'This bill is already settled.' });
+  }
+
+  try {
+    const reminderType = req.body?.reminderType || (bill.status === 'Overdue' ? 'overdue' : 'reminder');
+    const emailDispatch = await dispatchBillEmail({
+      bill,
+      baseUrl: resolveBaseUrl(req),
+      reminderType
+    });
+    return res.json({
+      ok: true,
+      bill: sanitizeBill(bill, { includeToken: true, baseUrl: resolveBaseUrl(req) }),
+      emailDispatch
+    });
+  } catch (err) {
+    return res.status(502).json({ error: `Failed to dispatch billing email: ${err.message}` });
+  }
+});
+
+app.post('/api/billing/admin/bills/:billId/mark-paid', requireBillingAdmin, async (req, res) => {
+  const bill = state.bills.find((b) => b.billId === req.params.billId);
+  if (!bill) {
+    return res.status(404).json({ error: 'Bill not found.' });
+  }
+  try {
+    const { paymentMethod, paymentReference } = req.body || {};
+    const { receiptResult } = await settleBill({
+      bill,
+      paymentMethod: paymentMethod || 'Admin Confirmed',
+      paymentReference: paymentReference || `ADM-${Date.now()}`
+    });
+    return res.json({
+      ok: true,
+      bill: sanitizeBill(bill, { includeToken: true, baseUrl: resolveBaseUrl(req) }),
+      receiptDeliveredVia: receiptResult.deliveredVia
+    });
+  } catch (err) {
+    return res.status(400).json({ error: err.message });
+  }
+});
+
+app.post('/api/billing/admin/collect-due', requireBillingAdmin, async (req, res) => {
+  try {
+    const forceAll = Boolean(req.body?.forceAll);
+    const result = await collectDueBills({
+      baseUrl: resolveBaseUrl(req),
+      forceAll
+    });
+    return res.json({ ok: true, ...result });
+  } catch (err) {
+    return res.status(500).json({ error: err.message || 'Bulk collection run failed.' });
+  }
+});
+
+app.get('/api/billing/my-bills', (req, res) => {
+  const session = extractRequestUser(req);
+  if (!session) {
+    return res.status(401).json({ error: 'Please sign in to view your bills.' });
+  }
+  const email = String(session.sub || '').toLowerCase();
+  const baseUrl = resolveBaseUrl(req);
+  const bills = getUserBills(email, session.username).map((b) =>
+    sanitizeBill(b, { includeToken: true, baseUrl })
+  );
+  return res.json({ ok: true, bills });
+});
+
+app.post('/api/billing/email-invoice/:id', async (req, res) => {
+  const session = extractRequestUser(req);
+  const isAdmin = isBillingAdminRequest(req, session);
+  if (!session && !isAdmin) {
+    return res.status(401).json({ error: 'Please sign in to email an invoice statement.' });
+  }
+
+  const targetId = String(req.params.id || '').trim();
+  const email = String(session?.email || session?.sub || req.body?.email || '').trim().toLowerCase();
+  const seededInvoices = session ? getClientInvoices(session.username || email) : [];
+  const seededMatch = seededInvoices.find((inv) => inv.invoiceId === targetId);
+  const billMatch = state.bills.find(
+    (b) =>
+      b.billId === targetId &&
+      (isAdmin ||
+        b.email.toLowerCase() === email ||
+        (session?.username && b.clientUsername.toLowerCase() === session.username.toLowerCase()))
+  );
+
+  const invoiceObj = seededMatch || billMatch;
+  if (!invoiceObj) {
+    return res.status(404).json({ error: 'Invoice or bill not found for this account.' });
+  }
+
+  const recipient = isAdmin && req.body?.email ? req.body.email : email || billMatch?.email;
+  try {
+    const result = await sendInvoiceCopyEmail({
+      invoice: invoiceObj,
+      email: recipient,
+      name: session?.name || billMatch?.clientName || recipient
+    });
+    recordEmailLog({
+      kind: 'invoice-copy',
+      billId: targetId,
+      to: recipient,
+      subject: result.subject,
+      reminderType: 'statement',
+      deliveredVia: result.deliveredVia,
+      previewUrl: ''
+    });
+    return res.json({ ok: true, deliveredVia: result.deliveredVia, email: recipient });
+  } catch (err) {
+    return res.status(502).json({ error: `Unable to email statement: ${err.message}` });
+  }
+});
+
+app.get('/api/billing/pay/:billId', (req, res) => {
+  refreshOverdueStatuses();
+  const bill = state.bills.find((b) => b.billId === req.params.billId);
+  if (!bill) {
+    return res.status(404).json({ error: 'Bill not found.' });
+  }
+
+  const session = extractRequestUser(req);
+  const ownsViaSession =
+    session &&
+    (bill.email.toLowerCase() === String(session.sub || '').toLowerCase() ||
+      (session.username && bill.clientUsername.toLowerCase() === session.username.toLowerCase()));
+  const tokenOk = verifyPaymentToken(bill, String(req.query.token || ''));
+
+  if (!tokenOk && !ownsViaSession && !isBillingAdminRequest(req, session)) {
+    return res.status(403).json({ error: 'Invalid or missing payment authorization token.' });
+  }
+
+  return res.json({
+    ok: true,
+    bill: sanitizeBill(bill, { includeToken: false })
+  });
+});
+
+app.post('/api/billing/pay/:billId', async (req, res) => {
+  refreshOverdueStatuses();
+  const bill = state.bills.find((b) => b.billId === req.params.billId);
+  if (!bill) {
+    return res.status(404).json({ error: 'Bill not found.' });
+  }
+
+  const session = extractRequestUser(req);
+  const ownsViaSession =
+    session &&
+    (bill.email.toLowerCase() === String(session.sub || '').toLowerCase() ||
+      (session.username && bill.clientUsername.toLowerCase() === session.username.toLowerCase()));
+  const tokenOk = verifyPaymentToken(bill, String(req.body?.token || req.query.token || ''));
+
+  if (!tokenOk && !ownsViaSession && !isBillingAdminRequest(req, session)) {
+    return res.status(403).json({ error: 'Invalid payment link token.' });
+  }
+
+  try {
+    const { paymentMethod, paymentReference } = req.body || {};
+    const { receiptResult } = await settleBill({ bill, paymentMethod, paymentReference });
+    return res.json({
+      ok: true,
+      bill: sanitizeBill(bill, { includeToken: false }),
+      receiptDeliveredVia: receiptResult.deliveredVia,
+      message: `Payment confirmed for ${bill.billId}. Receipt sent to ${bill.email}.`
+    });
+  } catch (err) {
+    return res.status(400).json({ error: err.message || 'Payment settlement failed.' });
+  }
 });
 
 app.post('/api/newsletter', (req, res) => {
@@ -540,6 +959,10 @@ app.get('/favicon.ico', (req, res) => {
   res.sendFile(path.join(ROOT_DIR, 'assets', 'images', 'favicon.png'));
 });
 
+app.get(['/admin', '/admin.html'], (req, res) => {
+  res.sendFile(path.join(ROOT_DIR, 'admin.html'));
+});
+
 app.get('/', (req, res) => {
   res.sendFile(path.join(ROOT_DIR, 'index.html'));
 });
@@ -564,12 +987,21 @@ function startKeepAliveLoop() {
   }, config.keepAliveIntervalMs).unref();
 }
 
-app.listen(config.port, '0.0.0.0', () => {
-  console.log(
-    `[dp-host] Server listening on http://0.0.0.0:${config.port} (env=${config.nodeEnv}, mail=${getConfiguredProvider()})`
-  );
-  if (config.authSecretEphemeral) {
-    console.warn('[dp-host] AUTH_SECRET not set; generated ephemeral secret for this boot.');
+async function boot() {
+  const hydrated = await initRemoteStore();
+  if (hydrated) {
+    console.log(`[convex] Hydrated persistent cloud state from ${config.convexUrl}`);
   }
-  startKeepAliveLoop();
-});
+  app.listen(config.port, '0.0.0.0', () => {
+    console.log(
+      `[dp-host] Server listening on http://0.0.0.0:${config.port} (env=${config.nodeEnv}, mail=${getConfiguredProvider()}, convex=${getConvexStatus().connected ? 'connected' : 'local'})`
+    );
+    if (config.authSecretEphemeral) {
+      console.warn('[dp-host] AUTH_SECRET not set; generated ephemeral secret for this boot.');
+    }
+    startKeepAliveLoop();
+    startAutoBillReminderLoop();
+  });
+}
+
+boot();

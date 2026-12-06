@@ -17,6 +17,11 @@ document.addEventListener('DOMContentLoaded', () => {
     AuthEngine.init();
   }
 
+  // Initialize Billing Collection Mailing & Payment Settlement Engine
+  if (typeof BillingEngine !== 'undefined') {
+    BillingEngine.init();
+  }
+
   // Initialize Interactive Components
   initThemeToggle();
   initCurrencySelector();
