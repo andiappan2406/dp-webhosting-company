@@ -69,8 +69,72 @@
   <!-- Core & Component Stylesheets -->
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/components.css">
+  <style>
+    body.maintenance-active {
+      overflow: hidden !important;
+    }
+    #maintenance-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: linear-gradient(145deg, #071e16 0%, #0f3d2e 55%, #08241a 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      text-align: center;
+    }
+    .maintenance-card {
+      max-width: 540px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(243, 196, 77, 0.35);
+      border-radius: 20px;
+      padding: 2.75rem 2rem;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+    }
+    .maintenance-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.9rem;
+      border-radius: 9999px;
+      background: rgba(243, 196, 77, 0.16);
+      border: 1px solid rgba(243, 196, 77, 0.45);
+      color: #f3c44d;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 1.25rem;
+    }
+  </style>
 </head>
-<body>
+<body class="maintenance-active">
+
+  <!-- ==================== TEMPORARY MAINTENANCE OVERLAY ==================== -->
+  <div id="maintenance-screen" role="alert" aria-live="assertive">
+    <div class="maintenance-card">
+      <div style="display:flex;align-items:center;justify-content:center;gap:0.65rem;margin-bottom:1.5rem;">
+        <img src="assets/images/dpweb-mark.png" alt="dpweb" width="38" height="38" style="border-radius:10px;background:#fff;padding:4px;">
+        <span style="font-family:var(--font-heading);font-size:1.5rem;font-weight:800;letter-spacing:-0.02em;">dp<span style="color:#f3c44d;">web</span></span>
+      </div>
+      <div class="maintenance-badge">🛠️ Scheduled Maintenance</div>
+      <h1 style="font-size:clamp(1.65rem,3.5vw,2.2rem);color:#ffffff;margin-bottom:0.85rem;">Server Under Maintenance</h1>
+      <p style="font-size:1rem;color:rgba(255,255,255,0.85);line-height:1.65;margin-bottom:1.75rem;">
+        Our servers are temporarily down for scheduled maintenance and upgrades.<br>
+        <strong>Please try again after some time.</strong>
+      </p>
+      <button type="button" onclick="window.location.reload()" class="btn btn-gold" style="padding:0.8rem 1.75rem;">
+        ↻ Check Again
+      </button>
+      <div style="margin-top:1.5rem;font-size:0.8rem;color:rgba(255,255,255,0.6);">
+        Thank you for your patience • dpweb Cloud Infrastructure
+      </div>
+    </div>
+  </div>
 
   <!-- ==================== TOP CONCIERGE PROMO BAR ==================== -->
   <div class="promo-topbar">

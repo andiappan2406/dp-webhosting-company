@@ -22,6 +22,7 @@ for (const filename of ['.env.local', '.env']) {
 }
 
 const config = {
+  maintenanceMode: process.env.MAINTENANCE_MODE !== 'false',
   port: parseInt(process.env.PORT || '10000', 10),
   nodeEnv: process.env.NODE_ENV || 'development',
   authSecret: process.env.AUTH_SECRET || crypto.randomBytes(32).toString('hex'),

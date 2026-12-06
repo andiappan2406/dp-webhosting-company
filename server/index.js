@@ -70,6 +70,17 @@ app.use((req, res, next) => {
   next();
 });
 
+// Temporary Maintenance Mode gate for API endpoints (keeps /api/health & /api/ping alive for Render)
+app.use('/api', (req, res, next) => {
+  if (!config.maintenanceMode) return next();
+  if (req.path === '/health' || req.path === '/ping') return next();
+  return res.status(503).json({
+    ok: false,
+    maintenance: true,
+    error: 'Server is under maintenance. Please try after some time.'
+  });
+});
+
 function setSessionCookie(res, token, req) {
   const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https';
   const sameSite = isHttps ? 'None; Secure' : 'Lax';
