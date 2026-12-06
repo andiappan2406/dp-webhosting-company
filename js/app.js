@@ -8,7 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Initialize Domain Search Engine
   DomainSearchEngine.init();
 
-  // Initialize Cart
+  // Initialize Cart & Live Global Currency Sync
   CartEngine.renderCart();
   CartEngine.updateAllPricesOnPage();
 
@@ -21,6 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initThemeToggle();
   initCurrencySelector();
   initBillingCycleSwitcher();
+  CartEngine.syncLiveRates();
   initLatencySimulator();
   initCartDrawerControls();
   initModals();
@@ -83,20 +84,49 @@ function initThemeToggle() {
   }
 }
 
-/* --- CURRENCY SELECTOR --- */
+/* --- DYNAMIC CURRENCY & COUNTRY SELECTOR --- */
 function initCurrencySelector() {
+  const currencies = CartEngine.getCurrencies();
   const currencySelects = document.querySelectorAll('.currency-select');
-  currencySelects.forEach(select => {
+
+  const optionsHtml = Object.entries(currencies)
+    .map(([code, meta]) => `<option value="${code}">${meta.flag} ${code} (${meta.symbol})</option>`)
+    .join('');
+
+  currencySelects.forEach((select) => {
+    select.innerHTML = optionsHtml;
     select.value = CartEngine.getCurrency();
     select.addEventListener('change', (e) => {
-      CartEngine.setCurrency(e.target.value);
-      updatePlanPricesUI();
-      DomainSearchEngine.renderTldTable(
-        document.querySelector('.tld-filter-btn.active')?.getAttribute('data-category') || 'all'
+      const next = e.target.value;
+      CartEngine.setCurrency(next);
+      const info = currencies[next];
+      CartEngine.showToast(
+        `Prices converted to ${info ? `${info.flag} ${info.name} (${next})` : next}`,
+        'info'
       );
-      CartEngine.showToast(`Currency converted to ${e.target.value}`, 'info');
     });
   });
+
+  function updateCurrencyBadge() {
+    const badge = document.getElementById('fx-rate-status');
+    if (!badge) return;
+    const code = CartEngine.getCurrency();
+    const cur = currencies[code];
+    if (!cur) return;
+    const srcLabel = CartEngine.getRateSource() === 'live' ? 'Live FX' : 'Standard FX';
+    badge.textContent =
+      code === 'USD'
+        ? `${cur.flag} USD Base Pricing`
+        : `${cur.flag} 1 USD = ${cur.rate.toFixed(cur.decimals === 0 ? 1 : 2)} ${code} (${srcLabel})`;
+  }
+
+  CartEngine.onCurrencyChange(() => {
+    updatePlanPricesUI();
+    DomainSearchEngine.refreshCurrencyViews();
+    updateCurrencyBadge();
+  });
+
+  updateCurrencyBadge();
 }
 
 /* --- BILLING CYCLE SWITCHER (Monthly vs Annually) --- */
@@ -568,10 +598,10 @@ function initSupportChat() {
   function generateSupportBotReply(userMsg) {
     const q = userMsg.toLowerCase();
     if (q.includes('domain') || q.includes('tld')) {
-      return "You can instantly register executive extensions like .com ($79/yr), .io ($189/yr), .ai ($349/yr), or .inc ($2,499/yr) with Hardware Registry Lock and permanent WHOIS Vault privacy.";
+      return `You can instantly register executive extensions like .com (${CartEngine.formatPrice(79)}/yr), .io (${CartEngine.formatPrice(189)}/yr), .ai (${CartEngine.formatPrice(349)}/yr), or .inc (${CartEngine.formatPrice(2499)}/yr) with Hardware Registry Lock and permanent WHOIS Vault privacy.`;
     }
     if (q.includes('wordpress') || q.includes('wp')) {
-      return "Our Concierge Managed WordPress and Boutique Cloud plans ($149/mo+) include dedicated NVMe nodes, staging sandboxes, Redis edge caching, and 24/7 senior engineer care.";
+      return `Our Concierge Managed WordPress and Boutique Cloud plans (${CartEngine.formatPrice(149)}/mo+) include dedicated NVMe nodes, staging sandboxes, Redis edge caching, and 24/7 senior engineer care.`;
     }
     if (q.includes('transfer') || q.includes('migrate')) {
       return "We provide 100% white-glove concierge migrations with zero downtime. Our senior systems architects handle DNS cutover, databases, and SSL seamlessly.";
@@ -583,9 +613,9 @@ function initSupportChat() {
       return "Our sovereign clusters run PCIe 5.0 NVMe RAID-10 storage, dedicated AMD EPYC 9004 CPUs, LiteSpeed Enterprise, and 150+ Anycast edge PoPs worldwide.";
     }
     if (q.includes('vps') || q.includes('root') || q.includes('dedicated') || q.includes('price')) {
-      return "Our Dedicated Hyper-VPS starts at $899/mo and Sovereign Enterprise Clusters at $2,499/mo, including dedicated Slack engineering channels and 15-minute SLA response.";
+      return `Our Dedicated Hyper-VPS starts at ${CartEngine.formatPrice(899)}/mo and Sovereign Enterprise Clusters at ${CartEngine.formatPrice(2499)}/mo, including dedicated Slack engineering channels and 15-minute SLA response.`;
     }
-    return "Welcome to DP Host Concierge! Our senior cloud architects are available 24/7/365. Would you like help sizing a private cloud cluster or acquiring a premium domain?";
+    return "Welcome to dpweb Concierge! Our senior cloud architects are available 24/7/365. Would you like help sizing a private cloud cluster or acquiring a premium domain?";
   }
 }
 

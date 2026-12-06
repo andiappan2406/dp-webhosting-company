@@ -25,12 +25,37 @@ function generateSixDigitOtp() {
   return String(crypto.randomInt(100000, 1000000));
 }
 
-function createSessionToken({ email, name }) {
+function hashPassword(password) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const hash = crypto.scryptSync(String(password), salt, 64).toString('hex');
+  return `${salt}:${hash}`;
+}
+
+function verifyPassword(password, storedHash) {
+  if (typeof password !== 'string' || typeof storedHash !== 'string') return false;
+  const parts = storedHash.split(':');
+  if (parts.length !== 2) return false;
+  const [salt, keyHex] = parts;
+  if (!salt || !keyHex) return false;
+  try {
+    const expected = Buffer.from(keyHex, 'hex');
+    const derived = crypto.scryptSync(password, salt, 64);
+    return expected.length === derived.length && crypto.timingSafeEqual(expected, derived);
+  } catch {
+    return false;
+  }
+}
+
+function createSessionToken({ email, username, name, role }) {
+  const subject = email || username;
   const header = base64UrlEncode(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
   const payload = base64UrlEncode(
     JSON.stringify({
-      sub: email,
-      name: name || email.split('@')[0],
+      sub: subject,
+      username: username || '',
+      email: email || '',
+      role: role || 'client',
+      name: name || username || (email ? email.split('@')[0] : 'Client'),
       iat: Date.now(),
       exp: Date.now() + config.sessionTtlMs
     })
@@ -105,6 +130,8 @@ function isValidEmail(email) {
 module.exports = {
   hashOtp,
   generateSixDigitOtp,
+  hashPassword,
+  verifyPassword,
   createSessionToken,
   verifySessionToken,
   extractRequestUser,

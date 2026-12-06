@@ -25,22 +25,28 @@ const DomainSearchEngine = (() => {
     '.studio': { reg: 159.00, renew: 199.00, tag: 'Boutique Studios', category: 'business' },
     '.digital': { reg: 149.00, renew: 189.00, tag: 'Digital Advisory', category: 'tech' },
     '.online': { reg: 99.00, renew: 129.00, tag: 'Global Presence', category: 'popular' },
+    '.in': { reg: 49.00, renew: 69.00, tag: 'India Flagship', category: 'popular' },
     '.eu': { reg: 99.00, renew: 129.00, tag: 'European Sovereign', category: 'business' }
   };
 
   // Known reserved & global trademarks for realistic registry query simulation
   const RESERVED_NAMES = [
     'google', 'apple', 'facebook', 'amazon', 'microsoft', 'netflix', 'twitter', 
-    'meta', 'uber', 'airbnb', 'stripe', 'openai', 'github', 'dp', 'dphost', 
+    'meta', 'uber', 'airbnb', 'stripe', 'openai', 'github', 'dp', 'dphost', 'dpweb',
     'hosting', 'youtube', 'instagram', 'tiktok', 'shopify', 'wordpress', 'wix', 
-    'squarespace', 'godaddy', 'namecheap', 'cloudflare', 'vercel', 'netlify'
+    'squarespace', 'godaddy', 'namecheap', 'cloudflare', 'vercel', 'netlify',
+    'hrmaslas', 'hrmasalas'
   ];
+
+  let lastSearch = null;
 
   function init() {
     const searchForm = document.getElementById('domain-search-form');
     const searchInput = document.getElementById('domain-input');
     const tldSelect = document.getElementById('domain-tld-select');
     const quickTldPills = document.querySelectorAll('.tld-pill');
+
+    updateTldSelectLabels();
 
     if (searchForm) {
       searchForm.addEventListener('submit', (e) => {
@@ -162,10 +168,32 @@ const DomainSearchEngine = (() => {
     }, 360);
   }
 
+  function updateTldSelectLabels() {
+    const tldSelect = document.getElementById('domain-tld-select');
+    if (!tldSelect) return;
+    Array.from(tldSelect.options).forEach((opt) => {
+      const tld = opt.value;
+      const info = TLD_DATA[tld];
+      if (info) {
+        opt.textContent = `${tld} (${CartEngine.formatPrice(info.reg)})`;
+      }
+    });
+  }
+
+  function refreshCurrencyViews() {
+    updateTldSelectLabels();
+    const activeCat = document.querySelector('.tld-filter-btn.active')?.getAttribute('data-category') || 'all';
+    renderTldTable(activeCat);
+    if (lastSearch) {
+      displaySearchResults(lastSearch.namePart, lastSearch.extPart);
+    }
+  }
+
   function displaySearchResults(namePart, extPart) {
+    lastSearch = { namePart, extPart };
     const fullDomain = namePart + extPart;
-    const isTaken = RESERVED_NAMES.includes(namePart) && (extPart === '.com' || extPart === '.net' || extPart === '.org' || extPart === '.ai');
-    const tldInfo = TLD_DATA[extPart] || { reg: 12.99, renew: 16.99 };
+    const isTaken = RESERVED_NAMES.includes(namePart) && (extPart === '.com' || extPart === '.net' || extPart === '.org' || extPart === '.ai' || extPart === '.in');
+    const tldInfo = TLD_DATA[extPart] || { reg: 79.00, renew: 99.00 };
 
     const mainResultEl = document.getElementById('main-search-result');
     const suggestionsGrid = document.getElementById('suggestions-grid');
@@ -394,6 +422,7 @@ const DomainSearchEngine = (() => {
     quickRegisterTld,
     openBrokerInquiry,
     renderTldTable,
+    refreshCurrencyViews,
     addTransferToCart
   };
 })();

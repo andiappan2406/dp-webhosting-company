@@ -1,36 +1,101 @@
 /* ==========================================================================
-   DP HOSTING & DOMAINS - SHOPPING CART & COMMERCE ENGINE
-   Handles Cart state, currency conversion, checkout modal, coupons
+   DPWEB HOSTING & DOMAINS - DYNAMIC MONEY MODIFIER & COMMERCE ENGINE
+   Supports 16+ Major Country Currencies (INR, USD, EUR, GBP, AED, JPY, etc.),
+   Locale Auto-Detection, Live FX Rate Sync, Cart State & Promo Codes
    ========================================================================== */
 
 const CartEngine = (() => {
-  // Exchange rates baseline (USD 1.0) with thousand-separator formatting
-  const formatNum = (num, decimals = 2) => num.toLocaleString('en-US', {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals
-  });
-
   const CURRENCIES = {
-    USD: { symbol: '$', rate: 1.0, format: (val) => `$${formatNum(val)}` },
-    EUR: { symbol: '€', rate: 0.92, format: (val) => `€${formatNum(val * 0.92)}` },
-    GBP: { symbol: '£', rate: 0.79, format: (val) => `£${formatNum(val * 0.79)}` },
-    INR: { symbol: '₹', rate: 83.5, format: (val) => `₹${Math.round(val * 83.5).toLocaleString('en-IN')}` },
-    CAD: { symbol: 'CA$', rate: 1.36, format: (val) => `CA$${formatNum(val * 1.36)}` },
-    AUD: { symbol: 'A$', rate: 1.53, format: (val) => `A$${formatNum(val * 1.53)}` },
-    AED: { symbol: 'AED ', rate: 3.67, format: (val) => `AED ${formatNum(val * 3.67)}` }
+    USD: { flag: '🇺🇸', name: 'United States', symbol: '$', locale: 'en-US', decimals: 2, rate: 1.0 },
+    INR: { flag: '🇮🇳', name: 'India', symbol: '₹', locale: 'en-IN', decimals: 0, rate: 85.0 },
+    EUR: { flag: '🇪🇺', name: 'Eurozone', symbol: '€', locale: 'en-IE', decimals: 2, rate: 0.93 },
+    GBP: { flag: '🇬🇧', name: 'United Kingdom', symbol: '£', locale: 'en-GB', decimals: 2, rate: 0.79 },
+    AED: { flag: '🇦🇪', name: 'UAE', symbol: 'AED', locale: 'en-AE', decimals: 2, rate: 3.67 },
+    SAR: { flag: '🇸🇦', name: 'Saudi Arabia', symbol: 'SAR', locale: 'en-SA', decimals: 2, rate: 3.75 },
+    SGD: { flag: '🇸🇬', name: 'Singapore', symbol: 'S$', locale: 'en-SG', decimals: 2, rate: 1.34 },
+    AUD: { flag: '🇦🇺', name: 'Australia', symbol: 'A$', locale: 'en-AU', decimals: 2, rate: 1.55 },
+    CAD: { flag: '🇨🇦', name: 'Canada', symbol: 'CA$', locale: 'en-CA', decimals: 2, rate: 1.40 },
+    JPY: { flag: '🇯🇵', name: 'Japan', symbol: '¥', locale: 'ja-JP', decimals: 0, rate: 152.0 },
+    CNY: { flag: '🇨🇳', name: 'China', symbol: '¥', locale: 'zh-CN', decimals: 2, rate: 7.25 },
+    KRW: { flag: '🇰🇷', name: 'South Korea', symbol: '₩', locale: 'ko-KR', decimals: 0, rate: 1410.0 },
+    CHF: { flag: '🇨🇭', name: 'Switzerland', symbol: 'CHF', locale: 'de-CH', decimals: 2, rate: 0.89 },
+    BRL: { flag: '🇧🇷', name: 'Brazil', symbol: 'R$', locale: 'pt-BR', decimals: 2, rate: 6.0 },
+    MXN: { flag: '🇲🇽', name: 'Mexico', symbol: 'MX$', locale: 'es-MX', decimals: 2, rate: 20.2 },
+    ZAR: { flag: '🇿🇦', name: 'South Africa', symbol: 'R', locale: 'en-ZA', decimals: 2, rate: 18.1 }
   };
 
-  let currentCurrency = localStorage.getItem('dp_currency') || 'USD';
+  function detectDefaultCurrency() {
+    const saved = localStorage.getItem('dp_currency');
+    if (saved && CURRENCIES[saved]) return saved;
+
+    try {
+      const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || '').toLowerCase();
+      const lang = (navigator.language || '').toLowerCase();
+
+      if (tz.includes('kolkata') || tz.includes('calcutta') || lang.endsWith('-in')) return 'INR';
+      if (tz.includes('london') || lang === 'en-gb') return 'GBP';
+      if (tz.includes('dubai') || tz.includes('abu_dhabi')) return 'AED';
+      if (tz.includes('riyadh')) return 'SAR';
+      if (tz.includes('singapore') || lang === 'en-sg') return 'SGD';
+      if (tz.includes('tokyo') || lang.startsWith('ja')) return 'JPY';
+      if (tz.includes('seoul') || lang.startsWith('ko')) return 'KRW';
+      if (tz.includes('shanghai') || tz.includes('beijing') || lang.startsWith('zh-cn')) return 'CNY';
+      if (tz.includes('zurich')) return 'CHF';
+      if (tz.includes('sydney') || tz.includes('melbourne') || lang === 'en-au') return 'AUD';
+      if (tz.includes('toronto') || tz.includes('vancouver') || lang === 'en-ca') return 'CAD';
+      if (tz.includes('sao_paulo') || lang === 'pt-br') return 'BRL';
+      if (tz.includes('mexico') || lang === 'es-mx') return 'MXN';
+      if (tz.includes('johannesburg') || lang === 'en-za') return 'ZAR';
+      if (tz.startsWith('europe/')) return 'EUR';
+    } catch {
+      // Fallback to USD
+    }
+    return 'USD';
+  }
+
+  let currentCurrency = detectDefaultCurrency();
   let cartItems = JSON.parse(localStorage.getItem('dp_cart') || '[]');
   let appliedCoupon = null;
+  let rateSource = 'baseline';
+  const changeListeners = [];
+
+  function notifyCurrencyChange() {
+    changeListeners.forEach((cb) => {
+      try {
+        cb(currentCurrency, CURRENCIES[currentCurrency], rateSource);
+      } catch {
+        // Ignore listener error
+      }
+    });
+  }
+
+  function onCurrencyChange(cb) {
+    if (typeof cb === 'function') {
+      changeListeners.push(cb);
+    }
+  }
 
   function saveCart() {
     localStorage.setItem('dp_cart', JSON.stringify(cartItems));
   }
 
-  function formatPrice(usdAmount) {
+  function formatNumber(val, locale, decimals) {
+    return val.toLocaleString(locale, {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals
+    });
+  }
+
+  function formatPrice(usdAmount, { round = false } = {}) {
     const cur = CURRENCIES[currentCurrency] || CURRENCIES.USD;
-    return cur.format(usdAmount);
+    const converted = Number(usdAmount || 0) * cur.rate;
+    const decimals = round || cur.decimals === 0 ? 0 : cur.decimals;
+    const valueToFormat = decimals === 0 ? Math.round(converted) : converted;
+
+    if (cur.symbol === 'AED' || cur.symbol === 'SAR' || cur.symbol === 'CHF') {
+      return `${cur.symbol} ${formatNumber(valueToFormat, cur.locale, decimals)}`;
+    }
+    return `${cur.symbol}${formatNumber(valueToFormat, cur.locale, decimals)}`;
   }
 
   function setCurrency(code) {
@@ -39,6 +104,7 @@ const CartEngine = (() => {
       localStorage.setItem('dp_currency', code);
       renderCart();
       updateAllPricesOnPage();
+      notifyCurrencyChange();
     }
   }
 
@@ -46,9 +112,43 @@ const CartEngine = (() => {
     return currentCurrency;
   }
 
+  function getCurrencies() {
+    return CURRENCIES;
+  }
+
+  function getRateSource() {
+    return rateSource;
+  }
+
+  async function syncLiveRates() {
+    try {
+      let data = null;
+      if (typeof AuthEngine !== 'undefined' && AuthEngine.apiFetch) {
+        const res = await AuthEngine.apiFetch('/api/rates', {}, { retries: 0 });
+        if (res?.ok && res.data?.rates) data = res.data;
+      } else {
+        const resp = await fetch('/api/rates', { signal: AbortSignal.timeout(4000) });
+        if (resp.ok) data = await resp.json();
+      }
+
+      if (data && data.rates) {
+        Object.keys(CURRENCIES).forEach((code) => {
+          if (typeof data.rates[code] === 'number' && data.rates[code] > 0) {
+            CURRENCIES[code].rate = data.rates[code];
+          }
+        });
+        rateSource = data.source || 'live';
+        renderCart();
+        updateAllPricesOnPage();
+        notifyCurrencyChange();
+      }
+    } catch {
+      // Keep reliable baseline rates silently
+    }
+  }
+
   function addItem(item) {
-    // Check if already in cart
-    const existing = cartItems.find(i => i.name.toLowerCase() === item.name.toLowerCase());
+    const existing = cartItems.find((i) => i.name.toLowerCase() === item.name.toLowerCase());
     if (existing) {
       showToast(`"${item.name}" is already in your cart.`, 'info');
       openDrawer();
@@ -65,7 +165,7 @@ const CartEngine = (() => {
   }
 
   function removeItem(id) {
-    cartItems = cartItems.filter(i => i.id !== id);
+    cartItems = cartItems.filter((i) => i.id !== id);
     saveCart();
     renderCart();
     updateCartBadge();
@@ -88,27 +188,27 @@ const CartEngine = (() => {
     }
 
     if (code === 'FREEDOMAIN') {
-      appliedCoupon = { code: 'FREEDOMAIN', discountPercent: 0, fixedOffUSD: 79.00, label: 'Free .com Concierge Domain (-$79.00)' };
+      appliedCoupon = { code: 'FREEDOMAIN', discountPercent: 0, fixedOffUSD: 79.0, label: 'Free .com Concierge Domain' };
       renderCart();
-      showToast('Coupon FREEDOMAIN applied! ($79.00 off)', 'success');
+      showToast(`Coupon FREEDOMAIN applied! (${formatPrice(79.0)} off)`, 'success');
       return true;
     } else if (code === 'SAVE30') {
-      appliedCoupon = { code: code, discountPercent: 30, fixedOffUSD: 0, label: 'Executive 30% OFF Privilege' };
+      appliedCoupon = { code, discountPercent: 30, fixedOffUSD: 0, label: 'Executive 30% OFF Privilege' };
       renderCart();
       showToast('Coupon SAVE30 applied: 30% executive discount!', 'success');
       return true;
     } else if (code === 'CONCIERGE500' || code === 'NEWCLIENT') {
-      appliedCoupon = { code: code, discountPercent: 0, fixedOffUSD: 500.00, label: 'Private Cloud Concierge Credit (-$500.00)' };
+      appliedCoupon = { code, discountPercent: 0, fixedOffUSD: 500.0, label: 'Private Cloud Concierge Credit' };
       renderCart();
-      showToast(`Coupon ${code} applied: $500.00 concierge credit!`, 'success');
+      showToast(`Coupon ${code} applied: ${formatPrice(500.0)} concierge credit!`, 'success');
       return true;
     } else if (code === 'DPHOST10') {
-      appliedCoupon = { code: code, discountPercent: 10, fixedOffUSD: 0, label: 'VIP 10% Privilege' };
+      appliedCoupon = { code, discountPercent: 10, fixedOffUSD: 0, label: 'VIP 10% Privilege' };
       renderCart();
       showToast('Coupon DPHOST10 applied: 10% discount!', 'success');
       return true;
     } else if (code === 'VIP20' || code === 'LAUNCH2026') {
-      appliedCoupon = { code: code, discountPercent: 20, fixedOffUSD: 0, label: 'Executive Launch Privilege (20% OFF)' };
+      appliedCoupon = { code, discountPercent: 20, fixedOffUSD: 0, label: 'Executive Launch Privilege (20% OFF)' };
       renderCart();
       showToast('Promo code applied: 20% off!', 'success');
       return true;
@@ -119,7 +219,7 @@ const CartEngine = (() => {
   }
 
   function calculateTotals() {
-    let subtotalUSD = cartItems.reduce((acc, item) => acc + item.basePriceUSD, 0);
+    const subtotalUSD = cartItems.reduce((acc, item) => acc + item.basePriceUSD, 0);
     let discountUSD = 0;
 
     if (appliedCoupon) {
@@ -131,7 +231,7 @@ const CartEngine = (() => {
     }
 
     const taxableUSD = Math.max(0, subtotalUSD - discountUSD);
-    const taxUSD = taxableUSD * 0.05; // 5% cloud regulatory infrastructure tax
+    const taxUSD = taxableUSD * 0.05;
     const totalUSD = taxableUSD + taxUSD;
 
     return {
@@ -145,7 +245,7 @@ const CartEngine = (() => {
 
   function updateCartBadge() {
     const badges = document.querySelectorAll('.cart-badge');
-    badges.forEach(b => {
+    badges.forEach((b) => {
       b.textContent = cartItems.length;
       b.style.display = cartItems.length > 0 ? 'flex' : 'none';
     });
@@ -174,7 +274,9 @@ const CartEngine = (() => {
     if (emptyState) emptyState.style.display = 'none';
     if (footer) footer.style.display = 'block';
 
-    cartList.innerHTML = cartItems.map(item => `
+    cartList.innerHTML = cartItems
+      .map(
+        (item) => `
       <div class="cart-item" data-id="${item.id}">
         <div class="cart-item-info">
           <h4>${item.type === 'domain' ? '🌐 ' : '⚡ '}${item.name}</h4>
@@ -187,7 +289,9 @@ const CartEngine = (() => {
           <button class="cart-item-remove" onclick="CartEngine.removeItem('${item.id}')">Remove</button>
         </div>
       </div>
-    `).join('');
+    `
+      )
+      .join('');
 
     const totals = calculateTotals();
     if (subtotalEl) subtotalEl.textContent = formatPrice(totals.subtotalUSD);
@@ -208,15 +312,16 @@ const CartEngine = (() => {
 
   function updateAllPricesOnPage() {
     const priceElements = document.querySelectorAll('[data-usd]');
-    priceElements.forEach(el => {
+    priceElements.forEach((el) => {
       const usd = parseFloat(el.getAttribute('data-usd'));
+      const round = el.getAttribute('data-round') === 'true';
       if (!isNaN(usd)) {
-        el.textContent = formatPrice(usd);
+        el.textContent = formatPrice(usd, { round });
       }
     });
 
     const currSelects = document.querySelectorAll('.currency-select');
-    currSelects.forEach(sel => {
+    currSelects.forEach((sel) => {
       sel.value = currentCurrency;
     });
   }
@@ -241,7 +346,6 @@ const CartEngine = (() => {
     }
   }
 
-  // Toast System
   function showToast(message, type = 'info') {
     let container = document.querySelector('.toast-container');
     if (!container) {
@@ -275,6 +379,10 @@ const CartEngine = (() => {
     formatPrice,
     setCurrency,
     getCurrency,
+    getCurrencies,
+    getRateSource,
+    syncLiveRates,
+    onCurrencyChange,
     renderCart,
     updateAllPricesOnPage,
     openDrawer,

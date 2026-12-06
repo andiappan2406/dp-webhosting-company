@@ -11,6 +11,9 @@ const AuthEngine = (() => {
 
   let currentUser = null;
   let currentOrders = [];
+  let currentDomains = [];
+  let currentInvoices = [];
+  let authTab = 'password'; // 'password' | 'otp'
   let pendingEmail = '';
   let resendTimer = null;
   let keepAliveInterval = null;
@@ -66,6 +69,8 @@ const AuthEngine = (() => {
     localStorage.removeItem(USER_KEY);
     currentUser = null;
     currentOrders = [];
+    currentDomains = [];
+    currentInvoices = [];
     updatePortalButtonUI();
   }
 
@@ -265,6 +270,8 @@ const AuthEngine = (() => {
       if (ok && data && data.authenticated && data.user) {
         currentUser = data.user;
         currentOrders = Array.isArray(data.orders) ? data.orders : [];
+        currentDomains = Array.isArray(data.domains) ? data.domains : [];
+        currentInvoices = Array.isArray(data.invoices) ? data.invoices : [];
         localStorage.setItem(USER_KEY, JSON.stringify(currentUser));
         updatePortalButtonUI();
       } else if (data && data.authenticated === false) {
@@ -313,6 +320,8 @@ const AuthEngine = (() => {
       const { ok, data } = await apiFetch('/api/orders', {}, { retries: 1 });
       if (ok && data && Array.isArray(data.orders)) {
         currentOrders = data.orders;
+        if (Array.isArray(data.domains)) currentDomains = data.domains;
+        if (Array.isArray(data.invoices)) currentInvoices = data.invoices;
         renderPortalModalBody();
       }
     } catch {
@@ -327,6 +336,52 @@ const AuthEngine = (() => {
 
     if (currentUser) {
       if (titleEl) titleEl.textContent = 'Executive Client Console';
+      const domainsHtml = currentDomains.length
+        ? currentDomains
+            .map(
+              (d) => `
+            <div style="background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);padding:0.85rem;margin-bottom:0.65rem;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+                <strong style="font-size:0.95rem;color:var(--color-primary);">🌐 ${escapeHtml(d.domain)}</strong>
+                <span class="badge badge-success">${escapeHtml(d.status || 'Active')}</span>
+              </div>
+              <div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-top:6px;">
+                ${d.whoisPrivacy ? '<span class="badge badge-primary" style="font-size:0.68rem;">WHOIS Privacy</span>' : ''}
+                ${d.registrarLock ? '<span class="badge badge-grey" style="font-size:0.68rem;">Registry Lock</span>' : ''}
+                ${d.duration ? `<span class="badge badge-grey" style="font-size:0.68rem;">Term: ${escapeHtml(d.duration)}</span>` : ''}
+              </div>
+              ${d.registeredAt ? `<div style="font-size:0.75rem;color:var(--text-secondary);margin-top:5px;">Registered: <strong>${escapeHtml(d.registeredAt)}</strong>${d.expiresAt ? ` • Renews: <strong>${escapeHtml(d.expiresAt)}</strong>` : ''}</div>` : ''}
+              ${d.nameservers?.length ? `<div style="font-size:0.74rem;color:var(--text-muted);margin-top:3px;">NS: ${d.nameservers.map(escapeHtml).join(' / ')}</div>` : ''}
+            </div>`
+            )
+            .join('')
+        : '';
+
+      const invoicesTotal = currentInvoices.reduce((sum, inv) => sum + Number(inv.totalINR || 0), 0);
+      const invoicesHtml = currentInvoices.length
+        ? currentInvoices
+            .map(
+              (inv) => `
+            <div style="background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);padding:0.8rem;margin-bottom:0.55rem;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+                <strong style="font-family:var(--font-mono);color:var(--color-primary);font-size:0.84rem;">${escapeHtml(inv.invoiceId)}</strong>
+                <div style="display:flex;align-items:center;gap:0.4rem;">
+                  <span style="font-size:0.75rem;color:var(--text-muted);">${escapeHtml(inv.date)}</span>
+                  <span class="badge badge-success" style="font-size:0.68rem;">✓ ${escapeHtml(inv.status || 'Paid')}</span>
+                </div>
+              </div>
+              <div style="font-size:0.84rem;color:var(--text-primary);margin-top:4px;font-weight:600;">
+                ${escapeHtml(inv.description)} <span style="font-weight:500;color:var(--text-muted);">(${escapeHtml(inv.duration)})</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.76rem;color:var(--text-muted);margin-top:4px;flex-wrap:wrap;gap:0.35rem;">
+                <span>${escapeHtml(inv.paymentMethod)} • Taxable ₹${Number(inv.taxableINR || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })} + GST ₹${Number(inv.taxINR || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                <strong style="color:var(--text-primary);font-size:0.85rem;">₹${Number(inv.totalINR || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+              </div>
+            </div>`
+            )
+            .join('')
+        : '';
+
       const ordersHtml = currentOrders.length
         ? currentOrders
             .slice(0, 5)
@@ -355,16 +410,40 @@ const AuthEngine = (() => {
         <div style="background:var(--color-rose-50);border:1px solid var(--color-rose-200);border-radius:var(--radius-md);padding:1rem;margin-bottom:1.15rem;display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;">
           <div>
             <div style="font-weight:800;font-size:1rem;color:var(--text-primary);">${escapeHtml(currentUser.name || 'Executive Client')}</div>
-            <div style="font-size:0.84rem;color:var(--text-secondary);">${escapeHtml(currentUser.email)}</div>
+            <div style="font-size:0.84rem;color:var(--text-secondary);">
+              ${currentUser.username ? `ID: <strong>${escapeHtml(currentUser.username)}</strong> • ` : ''}${escapeHtml(currentUser.email || '')}
+            </div>
+            ${currentUser.phone ? `<div style="font-size:0.76rem;color:var(--text-muted);margin-top:2px;">${escapeHtml(currentUser.phone)}${currentUser.address ? ` • ${escapeHtml(currentUser.address)}` : ''}</div>` : ''}
           </div>
-          <span class="badge badge-success">✓ Email Verified</span>
+          <span class="badge badge-success">✓ Authenticated</span>
         </div>
+
+        ${domainsHtml ? `
+        <div style="margin-bottom:1.15rem;">
+          <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;color:var(--text-muted);margin-bottom:0.5rem;">
+            Registered Client Domains (${currentDomains.length})
+          </div>
+          <div style="max-height:175px;overflow-y:auto;">${domainsHtml}</div>
+        </div>` : ''}
+
+        ${invoicesHtml ? `
+        <div style="margin-bottom:1.15rem;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+            <span style="font-size:0.8rem;font-weight:700;text-transform:uppercase;color:var(--text-muted);">
+              Invoice History (${currentInvoices.length})
+            </span>
+            <span style="font-size:0.78rem;font-weight:700;color:var(--color-emerald);">
+              Total Settled: ₹${invoicesTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })} (Due ₹0.00)
+            </span>
+          </div>
+          <div style="max-height:210px;overflow-y:auto;">${invoicesHtml}</div>
+        </div>` : ''}
 
         <div style="margin-bottom:1.15rem;">
           <div style="font-size:0.8rem;font-weight:700;text-transform:uppercase;color:var(--text-muted);margin-bottom:0.5rem;">
-            Your Provisioned Services (${currentOrders.length})
+            New Portal Orders (${currentOrders.length})
           </div>
-          <div style="max-height:210px;overflow-y:auto;">${ordersHtml}</div>
+          <div style="max-height:160px;overflow-y:auto;">${ordersHtml}</div>
         </div>
 
         <div id="portal-server-telemetry" style="background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);padding:0.85rem;margin-bottom:1.15rem;"></div>
@@ -383,52 +462,85 @@ const AuthEngine = (() => {
       return;
     }
 
-    // Signed-out: Mail-Based Sign-In Flow
-    if (titleEl) titleEl.textContent = 'Mail-Based Client Sign In';
+    // Signed-out: Dual Client ID/Password + Mail OTP Flow
+    if (titleEl) titleEl.textContent = 'Client Portal Sign In';
+    const isPasswordTab = authTab === 'password';
     container.innerHTML = `
-      <p style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:1.1rem;">
-        Enter your email address to receive an instant 6-digit verification code from our Render authentication server.
-      </p>
-
-      <!-- Step 1: Request Email Code -->
-      <form id="auth-email-form">
-        <div style="margin-bottom:0.9rem;">
-          <label style="font-size:0.8rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px;">Full Name (Optional)</label>
-          <input type="text" class="form-control" id="auth-name-input" placeholder="Alex Vance" autocomplete="name">
-        </div>
-        <div style="margin-bottom:1rem;">
-          <label style="font-size:0.8rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px;">Email Address</label>
-          <input type="email" class="form-control" id="auth-email-input" placeholder="cto@enterprise.com" value="${escapeHtml(pendingEmail)}" autocomplete="email" inputmode="email" required>
-        </div>
-        <button type="submit" class="btn btn-primary" id="auth-send-code-btn" style="width:100%;padding:0.85rem;">
-          Send Verification Code
+      <div style="display:flex;gap:0.4rem;background:var(--bg-surface-alt);padding:0.3rem;border-radius:var(--radius-sm);border:1px solid var(--border-subtle);margin-bottom:1.15rem;">
+        <button type="button" id="tab-auth-password" class="btn btn-sm ${isPasswordTab ? 'btn-primary' : 'btn-ghost'}" style="flex:1;border:none;">
+          Client ID / Password
         </button>
-      </form>
-
-      <!-- Step 2: Enter 6-Digit Code -->
-      <form id="auth-otp-form" style="display:none;">
-        <div style="background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);padding:0.85rem;margin-bottom:1rem;font-size:0.84rem;">
-          Code dispatched to <strong id="auth-sent-email-label"></strong>
-          <button type="button" id="auth-change-email-btn" style="background:transparent;color:var(--color-primary);font-weight:700;cursor:pointer;margin-left:6px;text-decoration:underline;">Change</button>
-        </div>
-
-        <div id="auth-preview-banner" style="display:none;background:var(--color-rose-50);border:1px solid var(--color-rose-200);border-radius:var(--radius-sm);padding:0.8rem;margin-bottom:1rem;font-size:0.83rem;color:#08241a;"></div>
-
-        <div style="margin-bottom:1rem;">
-          <label style="font-size:0.8rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px;">6-Digit Email Code</label>
-          <input type="text" class="form-control" id="auth-otp-input" placeholder="123456" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" style="font-family:var(--font-mono);font-size:1.25rem;letter-spacing:0.3em;text-align:center;font-weight:700;" required>
-        </div>
-
-        <button type="submit" class="btn btn-primary" id="auth-verify-btn" style="width:100%;padding:0.85rem;">
-          Verify &amp; Sign In
+        <button type="button" id="tab-auth-otp" class="btn btn-sm ${!isPasswordTab ? 'btn-primary' : 'btn-ghost'}" style="flex:1;border:none;">
+          Email Code (OTP)
         </button>
+      </div>
 
-        <div style="text-align:center;margin-top:0.85rem;">
-          <button type="button" id="auth-resend-btn" style="background:transparent;color:var(--color-primary);font-weight:600;font-size:0.82rem;cursor:pointer;">
-            Resend verification code
+      <!-- TAB 1: Client ID / Password Login -->
+      <div id="pane-auth-password" style="display:${isPasswordTab ? 'block' : 'none'};">
+        <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:1rem;">
+          Sign in with your assigned dpweb Client ID or corporate email and password.
+        </p>
+        <form id="auth-password-form">
+          <div style="margin-bottom:0.9rem;">
+            <label style="font-size:0.8rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px;">Client ID or Email</label>
+            <input type="text" class="form-control" id="auth-login-id" placeholder="e.g. hrmasalas2406" autocomplete="username" required>
+          </div>
+          <div style="margin-bottom:1.1rem;">
+            <label style="font-size:0.8rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px;">Password</label>
+            <input type="password" class="form-control" id="auth-login-password" placeholder="••••••••••••" autocomplete="current-password" required>
+          </div>
+          <button type="submit" class="btn btn-primary" id="auth-password-submit-btn" style="width:100%;padding:0.85rem;">
+            Sign In to Client Portal
           </button>
-        </div>
-      </form>
+        </form>
+      </div>
+
+      <!-- TAB 2: Mail-Based OTP Login -->
+      <div id="pane-auth-otp" style="display:${!isPasswordTab ? 'block' : 'none'};">
+        <p style="font-size:0.86rem;color:var(--text-secondary);margin-bottom:1rem;">
+          Enter your email address to receive an instant 6-digit verification code from our Render authentication server.
+        </p>
+
+        <!-- Step 1: Request Email Code -->
+        <form id="auth-email-form">
+          <div style="margin-bottom:0.9rem;">
+            <label style="font-size:0.8rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px;">Full Name (Optional)</label>
+            <input type="text" class="form-control" id="auth-name-input" placeholder="Alex Vance" autocomplete="name">
+          </div>
+          <div style="margin-bottom:1rem;">
+            <label style="font-size:0.8rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px;">Email Address</label>
+            <input type="email" class="form-control" id="auth-email-input" placeholder="cto@enterprise.com" value="${escapeHtml(pendingEmail)}" autocomplete="email" inputmode="email" required>
+          </div>
+          <button type="submit" class="btn btn-primary" id="auth-send-code-btn" style="width:100%;padding:0.85rem;">
+            Send Verification Code
+          </button>
+        </form>
+
+        <!-- Step 2: Enter 6-Digit Code -->
+        <form id="auth-otp-form" style="display:none;">
+          <div style="background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);padding:0.85rem;margin-bottom:1rem;font-size:0.84rem;">
+            Code dispatched to <strong id="auth-sent-email-label"></strong>
+            <button type="button" id="auth-change-email-btn" style="background:transparent;color:var(--color-primary);font-weight:700;cursor:pointer;margin-left:6px;text-decoration:underline;">Change</button>
+          </div>
+
+          <div id="auth-preview-banner" style="display:none;background:var(--color-rose-50);border:1px solid var(--color-rose-200);border-radius:var(--radius-sm);padding:0.8rem;margin-bottom:1rem;font-size:0.83rem;color:#08241a;"></div>
+
+          <div style="margin-bottom:1rem;">
+            <label style="font-size:0.8rem;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:4px;">6-Digit Email Code</label>
+            <input type="text" class="form-control" id="auth-otp-input" placeholder="123456" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" style="font-family:var(--font-mono);font-size:1.25rem;letter-spacing:0.3em;text-align:center;font-weight:700;" required>
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="auth-verify-btn" style="width:100%;padding:0.85rem;">
+            Verify &amp; Sign In
+          </button>
+
+          <div style="text-align:center;margin-top:0.85rem;">
+            <button type="button" id="auth-resend-btn" style="background:transparent;color:var(--color-primary);font-weight:600;font-size:0.82rem;cursor:pointer;">
+              Resend verification code
+            </button>
+          </div>
+        </form>
+      </div>
 
       <div id="portal-server-telemetry" style="background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);padding:0.85rem;margin-top:1.25rem;"></div>
 
@@ -446,11 +558,35 @@ const AuthEngine = (() => {
   }
 
   function bindAuthFormHandlers() {
+    const tabPwd = document.getElementById('tab-auth-password');
+    const tabOtp = document.getElementById('tab-auth-otp');
+    const pwdForm = document.getElementById('auth-password-form');
     const emailForm = document.getElementById('auth-email-form');
     const otpForm = document.getElementById('auth-otp-form');
     const changeEmailBtn = document.getElementById('auth-change-email-btn');
     const resendBtn = document.getElementById('auth-resend-btn');
     const saveUrlBtn = document.getElementById('save-render-url-btn');
+
+    if (tabPwd) {
+      tabPwd.addEventListener('click', () => {
+        authTab = 'password';
+        renderPortalModalBody();
+      });
+    }
+
+    if (tabOtp) {
+      tabOtp.addEventListener('click', () => {
+        authTab = 'otp';
+        renderPortalModalBody();
+      });
+    }
+
+    if (pwdForm) {
+      pwdForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        await loginWithPassword();
+      });
+    }
 
     if (emailForm) {
       emailForm.addEventListener('submit', async (e) => {
@@ -483,6 +619,57 @@ const AuthEngine = (() => {
         setCustomApiBase(input ? input.value : '');
         CartEngine.showToast('Render backend URL updated. Waking server...', 'info');
       });
+    }
+  }
+
+  async function loginWithPassword() {
+    const idInput = document.getElementById('auth-login-id');
+    const pwdInput = document.getElementById('auth-login-password');
+    const submitBtn = document.getElementById('auth-password-submit-btn');
+
+    const identifier = idInput ? idInput.value.trim() : '';
+    const password = pwdInput ? pwdInput.value : '';
+    if (!identifier || !password) return;
+
+    const originalText = submitBtn ? submitBtn.textContent : '';
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Signing In...';
+    }
+
+    try {
+      const { ok, data } = await apiFetch(
+        '/api/auth/login',
+        {
+          method: 'POST',
+          body: JSON.stringify({ identifier, password })
+        },
+        {
+          retries: 3,
+          onWakeStatus: () => {
+            if (submitBtn) submitBtn.textContent = 'Waking Render Server...';
+          }
+        }
+      );
+
+      if (!ok || !data.ok) {
+        CartEngine.showToast(data?.error || 'Invalid Client ID or password.', 'error');
+        return;
+      }
+
+      setSession(data.token, data.user);
+      currentOrders = Array.isArray(data.orders) ? data.orders : [];
+      currentDomains = Array.isArray(data.domains) ? data.domains : [];
+      currentInvoices = Array.isArray(data.invoices) ? data.invoices : [];
+      CartEngine.showToast(`Welcome back, ${data.user.name || data.user.username}!`, 'success');
+      renderPortalModalBody();
+    } catch {
+      CartEngine.showToast('Unable to reach authentication server.', 'error');
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalText;
+      }
     }
   }
 
@@ -616,6 +803,8 @@ const AuthEngine = (() => {
       if (resendTimer) clearInterval(resendTimer);
       setSession(data.token, data.user);
       currentOrders = Array.isArray(data.orders) ? data.orders : [];
+      currentDomains = Array.isArray(data.domains) ? data.domains : [];
+      currentInvoices = Array.isArray(data.invoices) ? data.invoices : [];
       CartEngine.showToast(`Signed in as ${data.user.email}`, 'success');
       renderPortalModalBody();
     } catch {

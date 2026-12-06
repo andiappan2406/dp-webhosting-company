@@ -77,7 +77,7 @@
     <div class="container promo-topbar-inner">
       <div class="promo-topbar-left">
         <span class="promo-pill">👑 Private Cloud Privilege</span>
-        <span>$500 Onboarding Credit — Use Code: <strong>CONCIERGE500</strong></span>
+        <span><span data-usd="500" data-round="true">$500</span> Onboarding Credit — Use Code: <strong>CONCIERGE500</strong></span>
       </div>
       <div class="promo-topbar-right">
         <span>24/7 Expert Support: <strong>+1 (800) 555-0199</strong></span>
@@ -115,16 +115,12 @@
 
       <!-- Nav Actions: Currency, Theme, Cart, Portal -->
       <div class="nav-actions">
-        <div class="control-pill" title="Select Currency">
-          <span>🌐</span>
+        <div class="control-pill" title="Select Country Currency">
           <select class="currency-select" id="currency-select" aria-label="Select Currency">
-            <option value="USD">USD ($)</option>
-            <option value="EUR">EUR (€)</option>
-            <option value="GBP">GBP (£)</option>
-            <option value="INR">INR (₹)</option>
-            <option value="CAD">CAD (CA$)</option>
-            <option value="AUD">AUD (A$)</option>
-            <option value="AED">AED (د.إ)</option>
+            <option value="USD">🇺🇸 USD ($)</option>
+            <option value="INR">🇮🇳 INR (₹)</option>
+            <option value="EUR">🇪🇺 EUR (€)</option>
+            <option value="GBP">🇬🇧 GBP (£)</option>
           </select>
         </div>
 
@@ -254,6 +250,7 @@
 
               <select class="domain-tld-select" id="domain-tld-select" aria-label="Domain Extension">
                 <option value=".com">.com ($79.00)</option>
+                <option value=".in">.in ($49.00)</option>
                 <option value=".ai">.ai ($349.00)</option>
                 <option value=".io">.io ($189.00)</option>
                 <option value=".inc">.inc ($2,499.00)</option>
@@ -420,6 +417,63 @@
         </div>
       </div>
     </div>
+
+    <!-- ==================== OFFICIAL INFRASTRUCTURE & CLIENT PARTNERS ==================== -->
+    <section class="partners-showcase" id="partners-section">
+      <div class="container">
+        <div class="partners-header">
+          <div class="section-tag">Official Ecosystem &amp; Partners</div>
+          <h3>Powered by Proven Infrastructure &amp; Enterprise Partners</h3>
+          <p>Trusted cloud databases, Indian hosting alliances, engineering partners, and flagship production brands.</p>
+        </div>
+
+        <div class="partners-grid">
+          <!-- Partner 1: Foreview Technologies (from invoice PDFs) -->
+          <div class="partner-card animate-on-scroll">
+            <div class="partner-logo-stage">
+              <img src="assets/images/partners/foreview-logo.png" alt="Foreview Technologies Pvt Ltd logo" loading="lazy">
+            </div>
+            <div class="partner-meta">
+              <h4>Foreview Technologies</h4>
+              <span>Engineering &amp; Billing Partner</span>
+            </div>
+          </div>
+
+          <!-- Partner 2: HostingRaja -->
+          <div class="partner-card animate-on-scroll">
+            <div class="partner-logo-stage">
+              <img src="assets/images/partners/hostingraja-logo.png" alt="HostingRaja official logo" loading="lazy">
+            </div>
+            <div class="partner-meta">
+              <h4>HostingRaja</h4>
+              <span>India Hosting &amp; Domain Partner</span>
+            </div>
+          </div>
+
+          <!-- Partner 3: Supabase -->
+          <div class="partner-card animate-on-scroll">
+            <div class="partner-logo-stage">
+              <img src="assets/images/partners/supabase-logo.svg" alt="Supabase official logo" loading="lazy">
+            </div>
+            <div class="partner-meta">
+              <h4>Supabase</h4>
+              <span>Postgres &amp; Auth Infrastructure</span>
+            </div>
+          </div>
+
+          <!-- Partner 4: HR Masalas (hrmasalas.in) -->
+          <div class="partner-card animate-on-scroll">
+            <div class="partner-logo-stage partner-logo-stage-emblem">
+              <img src="assets/images/partners/hrmasalas-logo.png" alt="HR True Origin Masalas (hrmasalas.in) logo" loading="lazy">
+            </div>
+            <div class="partner-meta">
+              <h4>HR Masalas (hrmasalas.in)</h4>
+              <span>Flagship Enterprise Client</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- ==================== ANIMATED STATS COUNTER BAR ==================== -->
     <section class="counter-section">
@@ -684,13 +738,24 @@
           <p>Transparent enterprise retainers with isolated hardware, zero noisy neighbors, and 24/7 concierge engineering included on every tier.</p>
         </div>
 
-        <!-- Billing Switcher -->
-        <div class="billing-switcher-container">
+        <!-- Billing & Dynamic Currency Switcher -->
+        <div class="billing-switcher-container" style="flex-wrap:wrap; gap:1rem 1.5rem;">
           <div class="billing-switch">
             <div class="billing-option" data-cycle="monthly">Monthly Retainer</div>
             <div class="billing-option active" data-cycle="annual">
               Annual Privilege (Save up to 40% + Free .COM)
             </div>
+          </div>
+
+          <div style="display:inline-flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+            <div class="control-pill" title="Convert all prices to your country currency">
+              <span style="font-size:0.78rem; font-weight:700; color:var(--text-muted);">Currency:</span>
+              <select class="currency-select" id="pricing-currency-select" aria-label="Select Plan Currency">
+                <option value="USD">🇺🇸 USD ($)</option>
+                <option value="INR">🇮🇳 INR (₹)</option>
+              </select>
+            </div>
+            <span id="fx-rate-status" class="badge badge-primary" style="font-size:0.74rem;">🇺🇸 USD Base Pricing</span>
           </div>
         </div>
 
@@ -1332,11 +1397,11 @@
           <h4>Executive Domains</h4>
           <ul class="footer-links">
             <li><a href="#domains-section">Domain Search</a></li>
-            <li><a href="#tld-explorer">Concierge Transfer ($79)</a></li>
-            <li><a href="#tld-explorer">.COM Flagship ($79/yr)</a></li>
-            <li><a href="#tld-explorer">.AI Enterprise ($349/yr)</a></li>
-            <li><a href="#tld-explorer">.INC Prestige ($2,499/yr)</a></li>
-            <li><a href="#tld-explorer">.LUXURY Brand ($999/yr)</a></li>
+            <li><a href="#tld-explorer">Concierge Transfer (<span data-usd="79" data-round="true">$79</span>)</a></li>
+            <li><a href="#tld-explorer">.COM Flagship (<span data-usd="79" data-round="true">$79</span>/yr)</a></li>
+            <li><a href="#tld-explorer">.AI Enterprise (<span data-usd="349" data-round="true">$349</span>/yr)</a></li>
+            <li><a href="#tld-explorer">.INC Prestige (<span data-usd="2499" data-round="true">$2,499</span>/yr)</a></li>
+            <li><a href="#tld-explorer">.LUXURY Brand (<span data-usd="999" data-round="true">$999</span>/yr)</a></li>
             <li><a href="#tld-explorer">Hardware Registry Lock</a></li>
           </ul>
         </div>
@@ -1345,11 +1410,11 @@
         <div class="footer-col">
           <h4>Private Cloud</h4>
           <ul class="footer-links">
-            <li><a href="#hosting-plans">Boutique Cloud ($149/mo)</a></li>
-            <li><a href="#hosting-plans">Executive Pro ($399/mo)</a></li>
-            <li><a href="#hosting-plans">Dedicated Hyper-VPS ($899/mo)</a></li>
-            <li><a href="#hosting-plans">Sovereign Cluster ($2,499/mo)</a></li>
-            <li><a href="#services-section">Bare-Metal Racks ($3,499/mo)</a></li>
+            <li><a href="#hosting-plans">Boutique Cloud (<span data-usd="149" data-round="true">$149</span>/mo)</a></li>
+            <li><a href="#hosting-plans">Executive Pro (<span data-usd="399" data-round="true">$399</span>/mo)</a></li>
+            <li><a href="#hosting-plans">Dedicated Hyper-VPS (<span data-usd="899" data-round="true">$899</span>/mo)</a></li>
+            <li><a href="#hosting-plans">Sovereign Cluster (<span data-usd="2499" data-round="true">$2,499</span>/mo)</a></li>
+            <li><a href="#services-section">Bare-Metal Racks (<span data-usd="3499" data-round="true">$3,499</span>/mo)</a></li>
             <li><a href="#comparison-matrix">Compare Plan Specs</a></li>
             <li><a href="#infrastructure">Tier IV Datacenters</a></li>
           </ul>

@@ -7,10 +7,14 @@ const { getConfiguredProvider, sendOtpEmail, sendOrderConfirmationEmail } = requ
 const {
   hashOtp,
   generateSixDigitOtp,
+  verifyPassword,
   createSessionToken,
   extractRequestUser,
   isValidEmail
 } = require('./auth');
+const { findClientByIdentifier, getClientDomains, getClientInvoices } = require('./clients');
+
+const loginAttempts = new Map(); // identifier -> { count, lockedUntil }
 
 const app = express();
 const ROOT_DIR = path.resolve(__dirname, '..');
@@ -84,6 +88,67 @@ app.get('/api/ping', (req, res) => {
     totalPings: state.pingStats.totalPings,
     ts: Date.now()
   });
+});
+
+/* ==========================================================================
+   DYNAMIC EXCHANGE RATES (Cached 6h for Major Global Currencies)
+   ========================================================================== */
+const BASELINE_RATES = {
+  USD: 1.0,
+  INR: 85.0,
+  EUR: 0.93,
+  GBP: 0.79,
+  AED: 3.67,
+  SAR: 3.75,
+  SGD: 1.34,
+  AUD: 1.55,
+  CAD: 1.40,
+  JPY: 152.0,
+  CNY: 7.25,
+  KRW: 1410.0,
+  CHF: 0.89,
+  BRL: 6.0,
+  MXN: 20.2,
+  ZAR: 18.1
+};
+
+let cachedFx = {
+  rates: { ...BASELINE_RATES },
+  source: 'baseline',
+  fetchedAt: 0
+};
+
+app.get('/api/rates', async (req, res) => {
+  const SIX_HOURS_MS = 6 * 60 * 60 * 1000;
+  if (Date.now() - cachedFx.fetchedAt < SIX_HOURS_MS && cachedFx.fetchedAt > 0) {
+    return res.json({ ok: true, base: 'USD', ...cachedFx });
+  }
+
+  try {
+    const fxResp = await fetch('https://open.er-api.com/v6/latest/USD', {
+      signal: AbortSignal.timeout(4500)
+    });
+    if (fxResp.ok) {
+      const fxJson = await fxResp.json();
+      if (fxJson?.result === 'success' && fxJson.rates) {
+        const merged = { ...BASELINE_RATES };
+        for (const code of Object.keys(BASELINE_RATES)) {
+          if (typeof fxJson.rates[code] === 'number' && fxJson.rates[code] > 0) {
+            merged[code] = fxJson.rates[code];
+          }
+        }
+        cachedFx = {
+          rates: merged,
+          source: 'live',
+          fetchedAt: Date.now()
+        };
+      }
+    }
+  } catch {
+    // Keep baseline fallback cleanly if upstream FX feed is unreachable
+  }
+
+  res.json({ ok: true, base: 'USD', ...cachedFx });
 });
 
 /* ==========================================================================
@@ -210,12 +275,91 @@ app.post('/api/auth/verify-otp', (req, res) => {
   setSessionCookie(res, token, req);
 
   const userOrders = state.orders.filter((o) => o.email === email).reverse();
+  const domains = getClientDomains(email);
+  const invoices = getClientInvoices(email);
 
   return res.json({
     ok: true,
     token,
     user: state.users[email],
-    orders: userOrders
+    orders: userOrders,
+    domains,
+    invoices
+  });
+});
+
+/* ==========================================================================
+   CLIENT ID / PASSWORD SIGN IN (Dedicated Client Credentials)
+   ========================================================================== */
+app.post('/api/auth/login', (req, res) => {
+  const identifier = String(req.body?.identifier || req.body?.username || req.body?.email || '')
+    .trim()
+    .toLowerCase();
+  const password = String(req.body?.password || '');
+
+  if (!identifier || !password) {
+    return res.status(400).json({ error: 'Client ID / Email and password are required.' });
+  }
+
+  const now = Date.now();
+  const attempt = loginAttempts.get(identifier);
+  if (attempt && attempt.lockedUntil > now) {
+    const waitMin = Math.ceil((attempt.lockedUntil - now) / 60000);
+    return res.status(429).json({
+      error: `Too many failed attempts. Please retry in ${waitMin} minute(s).`
+    });
+  }
+
+  const client = findClientByIdentifier(identifier);
+  const valid = client && verifyPassword(password, client.passwordHash);
+
+  if (!valid) {
+    const nextCount = (attempt?.count || 0) + 1;
+    loginAttempts.set(identifier, {
+      count: nextCount,
+      lockedUntil: nextCount >= 5 ? now + 5 * 60 * 1000 : 0
+    });
+    return res.status(401).json({ error: 'Invalid Client ID or password.' });
+  }
+
+  loginAttempts.delete(identifier);
+
+  const nowIso = new Date().toISOString();
+  const userKey = (client.email || client.username).toLowerCase();
+  const existing = state.users[userKey];
+
+  const publicUser = {
+    username: client.username,
+    email: client.email,
+    name: client.name,
+    phone: client.phone || '',
+    address: client.address || '',
+    role: client.role || 'client',
+    createdAt: existing?.createdAt || nowIso,
+    lastLoginAt: nowIso
+  };
+  state.users[userKey] = publicUser;
+  saveStore();
+
+  const token = createSessionToken({
+    email: client.email,
+    username: client.username,
+    name: client.name,
+    role: client.role || 'client'
+  });
+  setSessionCookie(res, token, req);
+
+  const userOrders = state.orders
+    .filter((o) => o.email === userKey || (o.username && o.username === client.username))
+    .reverse();
+
+  return res.json({
+    ok: true,
+    token,
+    user: publicUser,
+    orders: userOrders,
+    domains: client.domains || [],
+    invoices: client.invoices || []
   });
 });
 
@@ -225,18 +369,32 @@ app.get('/api/auth/me', (req, res) => {
     return res.status(401).json({ authenticated: false });
   }
 
-  const email = String(session.sub).toLowerCase();
-  const user = state.users[email] || {
-    email,
-    name: session.name || email.split('@')[0],
+  const userKey = String(session.sub || '').toLowerCase();
+  const seeded = findClientByIdentifier(session.username || userKey);
+  const user = state.users[userKey] || {
+    username: seeded?.username || session.username || '',
+    email: seeded?.email || userKey,
+    name: seeded?.name || session.name || userKey.split('@')[0],
+    phone: seeded?.phone || '',
+    address: seeded?.address || '',
     lastLoginAt: new Date().toISOString()
   };
-  const userOrders = state.orders.filter((o) => o.email === email).reverse();
+  const userOrders = state.orders
+    .filter(
+      (o) =>
+        o.email === userKey ||
+        (session.username && o.username === session.username)
+    )
+    .reverse();
+  const domains = getClientDomains(session.username || userKey);
+  const invoices = getClientInvoices(session.username || userKey);
 
   return res.json({
     authenticated: true,
     user,
     orders: userOrders,
+    domains,
+    invoices,
     server: {
       uptimeSeconds: Math.floor(process.uptime()),
       totalPings: state.pingStats.totalPings,
@@ -270,6 +428,7 @@ app.post('/api/orders', async (req, res) => {
     const order = {
       orderId,
       email,
+      username: session?.username || '',
       firstName: String(firstName || '').trim().slice(0, 60),
       lastName: String(lastName || '').trim().slice(0, 60),
       datacenter: String(datacenter || 'us-east').slice(0, 40),
@@ -308,11 +467,15 @@ app.post('/api/orders', async (req, res) => {
 app.get('/api/orders', (req, res) => {
   const session = extractRequestUser(req);
   if (!session) {
-    return res.status(401).json({ error: 'Please sign in with your email to view orders.' });
+    return res.status(401).json({ error: 'Please sign in to view orders.' });
   }
   const email = String(session.sub).toLowerCase();
-  const orders = state.orders.filter((o) => o.email === email).reverse();
-  res.json({ ok: true, orders });
+  const orders = state.orders
+    .filter((o) => o.email === email || (session.username && o.username === session.username))
+    .reverse();
+  const domains = getClientDomains(session.username || email);
+  const invoices = getClientInvoices(session.username || email);
+  res.json({ ok: true, orders, domains, invoices });
 });
 
 app.post('/api/newsletter', (req, res) => {
