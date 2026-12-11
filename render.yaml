@@ -24,7 +24,11 @@ services:
       - key: AUTO_BILL_REMINDERS
         value: "true"
       - key: MAIL_FROM
-        value: DP Host Concierge <onboarding@resend.dev>
+        value: DP Host Concierge <noreply@dpweb.in>
+      - key: MAILJET_API_KEY
+        sync: false
+      - key: MAILJET_SECRET_KEY
+        sync: false
       - key: RESEND_API_KEY
         sync: false
       - key: BREVO_API_KEY

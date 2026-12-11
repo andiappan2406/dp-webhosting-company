@@ -112,10 +112,10 @@
     }
   </style>
 </head>
-<body class="maintenance-active">
+<body>
 
   <!-- ==================== TEMPORARY MAINTENANCE OVERLAY ==================== -->
-  <div id="maintenance-screen" role="alert" aria-live="assertive">
+  <div id="maintenance-screen" role="alert" aria-live="assertive" style="display:none;">
     <div class="maintenance-card">
       <div style="display:flex;align-items:center;justify-content:center;gap:0.65rem;margin-bottom:1.5rem;">
         <img src="assets/images/dpweb-mark.png" alt="dpweb" width="38" height="38" style="border-radius:10px;background:#fff;padding:4px;">
@@ -174,6 +174,7 @@
           <li><a href="#infrastructure" class="nav-link">Network</a></li>
           <li><a href="#tld-explorer" class="nav-link">Registry</a></li>
           <li><a href="#faq-section" class="nav-link">FAQ</a></li>
+          <li><a href="javascript:void(0)" class="nav-link" data-open-status="true">Status</a></li>
         </ul>
       </nav>
 
@@ -486,7 +487,7 @@
     </div>
 
     <!-- ==================== OFFICIAL INFRASTRUCTURE & CLIENT PARTNERS ==================== -->
-    <section class="partners-showcase" id="partners-section">
+    <section class="partners-showcase guest-only-section" id="partners-section">
       <div class="container">
         <div class="partners-header">
           <div class="section-tag">Official Ecosystem &amp; Partners</div>
@@ -532,7 +533,7 @@
     </section>
 
     <!-- ==================== ANIMATED STATS COUNTER BAR ==================== -->
-    <section class="counter-section">
+    <section class="counter-section guest-only-section" id="stats-counter-section">
       <div class="container">
         <div class="counter-grid">
           <div class="counter-item animate-on-scroll">
@@ -817,6 +818,39 @@
 
         <!-- Pricing Cards Grid -->
         <div class="pricing-grid">
+          <!-- Plan 0: Domain & Starter 7K (₹7,080 incl. GST) -->
+          <div class="pricing-card" id="plan-card-domain7k">
+            <div class="plan-header">
+              <span class="badge badge-success" id="badge-domain7k">Domain + 18% GST Pack</span>
+              <h3 class="plan-name">Domain &amp; Starter 7K</h3>
+              <p class="plan-desc">Essential 1-year .IN / .COM domain registration with starter NVMe hosting, SSL &amp; business email.</p>
+            </div>
+            <div class="plan-price-wrapper">
+              <div class="plan-strike-row">
+                <span class="plan-old-price" id="old-price-domain7k" data-usd="116.47" data-inr="9900">₹9,900</span>
+                <span class="plan-save-chip" id="save-chip-domain7k">Save 28%</span>
+              </div>
+              <div>
+                <span class="price-amount" id="price-domain7k" data-usd="83.29" data-inr="7080">₹7,080</span>
+                <span class="price-period" id="cycle-domain7k">/yr (₹6,000 + 18% GST)</span>
+                <div class="plan-renewal-note" id="renew-domain7k">Includes ₹6,000 base + ₹1,080 GST (18%)</div>
+              </div>
+            </div>
+            <ul class="features-list">
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span><strong>1 Year .IN or .COM</strong> Domain Included</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span><strong>25 GB PCIe 5.0</strong> NVMe Storage</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span><strong>2 vCPUs</strong> &amp; 4 GB Cloud RAM</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>Free <strong>TLS 1.3 SSL</strong> &amp; WHOIS Vault</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span><strong>5 Business</strong> Domain Emails</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>Daily Auto-Backups + Anycast DNS</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>1-Click WordPress &amp; Staging</span></li>
+              <li class="feature-item"><span class="feature-icon-cross">✕</span> <span style="color:var(--text-muted);">Dedicated Cloud Engineer</span></li>
+            </ul>
+            <button class="btn btn-secondary" onclick="selectHostingPlan('domain7k')">
+              Choose 7K Starter
+            </button>
+          </div>
+
           <!-- Plan 1: Boutique Cloud -->
           <div class="pricing-card" id="plan-card-starter">
             <div class="plan-header">
@@ -964,6 +998,7 @@
             <thead>
               <tr>
                 <th>Specification</th>
+                <th>Domain &amp; Starter 7K</th>
                 <th>Boutique Cloud</th>
                 <th class="col-featured">Executive Cloud Pro ⭐</th>
                 <th>Dedicated Hyper-VPS</th>
@@ -973,6 +1008,7 @@
             <tbody>
               <tr>
                 <td>Compute Allocation</td>
+                <td>2 Cloud vCPUs</td>
                 <td>4 Dedicated vCPUs</td>
                 <td class="col-featured">8 Dedicated vCPUs</td>
                 <td>16 AMD EPYC Cores</td>
@@ -980,6 +1016,7 @@
               </tr>
               <tr>
                 <td>Memory (ECC DDR5)</td>
+                <td>4 GB Cloud RAM</td>
                 <td>16 GB ECC RAM</td>
                 <td class="col-featured">32 GB ECC RAM</td>
                 <td>64 GB ECC RAM</td>
@@ -987,6 +1024,7 @@
               </tr>
               <tr>
                 <td>PCIe 5.0 NVMe Storage</td>
+                <td>25 GB NVMe</td>
                 <td>100 GB NVMe</td>
                 <td class="col-featured">400 GB NVMe RAID-10</td>
                 <td>1 TB NVMe RAID-10</td>
@@ -994,6 +1032,7 @@
               </tr>
               <tr>
                 <td>Free Domain &amp; Hardware Lock</td>
+                <td>1st Year .IN / .COM</td>
                 <td>1st Year .COM</td>
                 <td class="col-featured">1st Year .COM / .IO + Vault</td>
                 <td>1st Year .COM / .AI + Vault</td>
@@ -1001,6 +1040,7 @@
               </tr>
               <tr>
                 <td>Backup Frequency &amp; Retention</td>
+                <td>Daily (7 Days)</td>
                 <td>Daily (30 Days)</td>
                 <td class="col-featured">Hourly (60 Days)</td>
                 <td>Hourly (90 Days)</td>
@@ -1008,6 +1048,7 @@
               </tr>
               <tr>
                 <td>DDoS &amp; Enterprise WAF</td>
+                <td>Automated Edge Shield</td>
                 <td>2.5 Tbps Edge WAF</td>
                 <td class="col-featured">5 Tbps Scrubbing + WAF</td>
                 <td>5 Tbps + Custom Rules</td>
@@ -1015,6 +1056,7 @@
               </tr>
               <tr>
                 <td>Compliance Readiness</td>
+                <td>GST Ready &amp; TLS 1.3</td>
                 <td>ISO 27001 / GDPR</td>
                 <td class="col-featured">ISO 27001 / SOC 2</td>
                 <td>SOC 2 / PCI-DSS Ready</td>
@@ -1022,6 +1064,7 @@
               </tr>
               <tr>
                 <td>Engineering Response SLA</td>
+                <td>24/7 Ticket Concierge</td>
                 <td>Under 30 Minutes</td>
                 <td class="col-featured">Under 15 Minutes (Assigned)</td>
                 <td>Under 15 Min + Slack</td>
@@ -1410,8 +1453,8 @@
           <p style="font-size:0.9rem; line-height:1.65; margin-bottom:1.25rem;">
             dpweb gives creators, teams, and growing businesses the speed and confidence to build online. Premium infrastructure without the enterprise theatre.
           </p>
-          <div style="font-size:0.85rem; color:#34d399; display:flex; align-items:center; gap:0.5rem; margin-bottom:0.65rem;">
-            <span class="pulse-dot"></span> 24/7/365 Global Network NOC Active
+          <div style="font-size:0.85rem; color:#34d399; display:flex; align-items:center; gap:0.5rem; margin-bottom:0.65rem; cursor:pointer;" data-open-status="true" title="View Live Network & Datacenter Status">
+            <span class="pulse-dot"></span> 24/7/365 Global Network NOC Active &rarr;
           </div>
           <div id="render-server-pill" style="font-size:0.8rem; color:#d1d5db; display:flex; align-items:center; gap:0.45rem; margin-bottom:1.25rem;">
             <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#f59e0b;"></span>
@@ -1466,6 +1509,7 @@
         <div class="footer-col">
           <h4>Private Cloud</h4>
           <ul class="footer-links">
+            <li><a href="#hosting-plans">Domain &amp; Starter 7K (<span data-usd="83.29" data-inr="7080" data-round="true">₹7,080</span>/yr)</a></li>
             <li><a href="#hosting-plans">Boutique Cloud (<span data-usd="149" data-round="true">$149</span>/mo)</a></li>
             <li><a href="#hosting-plans">Executive Pro (<span data-usd="399" data-round="true">$399</span>/mo)</a></li>
             <li><a href="#hosting-plans">Dedicated Hyper-VPS (<span data-usd="899" data-round="true">$899</span>/mo)</a></li>
@@ -1519,11 +1563,13 @@
         </div>
         <div style="display:flex; gap:1.5rem; flex-wrap:wrap;">
           <a href="/admin.html">Admin Portal</a>
-          <a href="#">Privacy Policy</a>
-          <a href="#">Enterprise MSA</a>
-          <a href="#">ICANN Registrant Rights</a>
-          <a href="#">99.999% SLA Agreement</a>
-          <a href="#">Security Disclosure</a>
+          <a href="javascript:void(0)" data-open-status="true">Network Status</a>
+          <a href="javascript:void(0)" data-legal-doc="privacy">Privacy Policy</a>
+          <a href="javascript:void(0)" data-legal-doc="msa">Enterprise MSA &amp; ToS</a>
+          <a href="javascript:void(0)" data-legal-doc="aup">Acceptable Use Policy</a>
+          <a href="javascript:void(0)" data-legal-doc="icann">ICANN Registrant Rights</a>
+          <a href="javascript:void(0)" data-legal-doc="sla">99.999% SLA Agreement</a>
+          <a href="javascript:void(0)" data-legal-doc="security">Security &amp; Abuse</a>
         </div>
       </div>
     </div>
@@ -1698,6 +1744,46 @@
     <div id="bill-pay-modal-body"></div>
   </dialog>
 
+  <!-- 4. LIVE NETWORK & DATACENTER STATUS MODAL -->
+  <dialog id="network-status-modal" aria-labelledby="network-status-title" style="max-width:720px;width:94vw;">
+    <div class="modal-header">
+      <h3 id="network-status-title" style="display:flex;align-items:center;gap:0.5rem;">
+        <span class="pulse-dot"></span> Global Network &amp; Datacenter Status
+      </h3>
+      <button class="modal-close" id="close-network-status-btn" aria-label="Close Network Status">&times;</button>
+    </div>
+    <div id="network-status-body" style="padding-top:0.5rem;">
+      <p style="color:var(--text-muted);font-size:0.88rem;">Querying global NOC telemetry...</p>
+    </div>
+  </dialog>
+
+  <!-- 5. MANDATORY LEGAL & COMPLIANCE DOCUMENT MODAL -->
+  <dialog id="legal-doc-modal" aria-labelledby="legal-doc-title" style="max-width:740px;width:94vw;">
+    <div class="modal-header">
+      <h3 id="legal-doc-title">Compliance &amp; Legal Policy</h3>
+      <button class="modal-close" id="close-legal-doc-btn" aria-label="Close Legal Document">&times;</button>
+    </div>
+    <div id="legal-doc-body" style="max-height:70vh;overflow-y:auto;padding-right:0.5rem;font-size:0.9rem;line-height:1.65;color:var(--text-secondary);"></div>
+  </dialog>
+
+  <!-- 6. PRINTABLE TAX INVOICE / RECEIPT MODAL -->
+  <dialog id="invoice-view-modal" aria-labelledby="invoice-view-title" style="max-width:720px;width:94vw;">
+    <div class="modal-header">
+      <h3 id="invoice-view-title">Official Tax Invoice &amp; Receipt</h3>
+      <button class="modal-close" id="close-invoice-view-btn" aria-label="Close Invoice">&times;</button>
+    </div>
+    <div id="invoice-view-body" style="max-height:75vh;overflow-y:auto;"></div>
+  </dialog>
+
+  <!-- 7. FILE MANAGER LIVE HTML PREVIEW MODAL -->
+  <dialog id="html-preview-modal" aria-labelledby="html-preview-title" style="max-width:860px;width:95vw;">
+    <div class="modal-header">
+      <h3 id="html-preview-title">Live Sandbox Preview</h3>
+      <button class="modal-close" id="close-html-preview-btn" aria-label="Close Preview">&times;</button>
+    </div>
+    <iframe id="html-preview-frame" title="Sandbox HTML Preview" sandbox="" style="width:100%;height:65vh;border:1px solid var(--border-subtle);border-radius:var(--radius-sm);background:#ffffff;"></iframe>
+  </dialog>
+
   <!-- ==================== FLOATING LIVE CONCIERGE CHAT ==================== -->
   <div class="chat-fab" id="chat-fab" aria-label="Open Live Concierge Chat" title="Chat with Cloud Architect">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -1725,6 +1811,13 @@
       <div class="chat-msg bot">
         Welcome to DP Host Private Cloud &amp; Domains. Need assistance sizing an Executive cluster or acquiring a signature domain?
       </div>
+    </div>
+
+    <div class="chat-quick-chips" id="chat-quick-chips">
+      <button type="button" class="chat-quick-chip" data-chat-q="What VPS and dedicated cluster plans do you offer?">VPS &amp; Clusters</button>
+      <button type="button" class="chat-quick-chip" data-chat-q="How do domain transfers and DNS work?">Domain &amp; DNS</button>
+      <button type="button" class="chat-quick-chip" data-chat-q="Do you include SSL and automated backups?">SSL &amp; Backups</button>
+      <button type="button" class="chat-quick-chip" data-chat-q="What is your current network uptime status?">Network SLA</button>
     </div>
 
     <form class="chat-input-bar" id="chat-form">

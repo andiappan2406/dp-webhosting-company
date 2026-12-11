@@ -75,6 +75,34 @@ const SEEDED_CLIENTS = [
     ],
     invoices: [
       {
+        invoiceId: 'INV29112605302',
+        date: 'Nov 29, 2026',
+        description: 'Professional server + database',
+        duration: '1 Year',
+        taxableINR: 32016.95,
+        taxINR: 5763.05,
+        totalINR: 37780.0,
+        paymentMethod: 'Mobile Payment By UPI',
+        paidDate: 'Nov 29, 2026',
+        balanceDueINR: 0,
+        status: 'Paid',
+        issuer: 'Foreview Technologies Pvt Ltd'
+      },
+      {
+        invoiceId: 'INV29112605301',
+        date: 'Nov 29, 2026',
+        description: 'Domain : hrmasalas.in',
+        duration: '1 Year',
+        taxableINR: 6000.0,
+        taxINR: 1080.0,
+        totalINR: 7080.0,
+        paymentMethod: 'Mobile Payment By UPI',
+        paidDate: 'Nov 29, 2026',
+        balanceDueINR: 0,
+        status: 'Paid',
+        issuer: 'Foreview Technologies Pvt Ltd'
+      },
+      {
         invoiceId: 'INV26062605234',
         date: 'Jun 26, 2026',
         description: 'Domain : hrmasalas.in',

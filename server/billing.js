@@ -29,6 +29,73 @@ function roundMoney(value) {
   return Math.round((Number(value || 0) + Number.EPSILON) * 100) / 100;
 }
 
+const MONTH_MAP = {
+  jan: 0, january: 0, feb: 1, february: 1, mar: 2, march: 2,
+  apr: 3, april: 3, may: 4, jun: 5, june: 5,
+  jul: 6, july: 6, aug: 7, august: 7, sep: 8, sept: 8, september: 8,
+  oct: 9, october: 9, nov: 10, november: 10, dec: 11, december: 11
+};
+
+function parseFlexibleDate(str) {
+  const raw = String(str || '').trim();
+  if (!raw) return null;
+  if (/^\d{4}-\d{2}-\d{2}/.test(raw)) {
+    return raw.slice(0, 10);
+  }
+  // e.g. "26 Jun, 2026" or "Apr 21, 2026"
+  const clean = raw.replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
+  const parts = clean.split(' ');
+  if (parts.length === 3) {
+    let day, monIdx, year;
+    if (/^\d+$/.test(parts[0]) && MONTH_MAP[parts[1].toLowerCase()] !== undefined) {
+      day = parseInt(parts[0], 10);
+      monIdx = MONTH_MAP[parts[1].toLowerCase()];
+      year = parseInt(parts[2], 10);
+    } else if (MONTH_MAP[parts[0].toLowerCase()] !== undefined && /^\d+$/.test(parts[1])) {
+      monIdx = MONTH_MAP[parts[0].toLowerCase()];
+      day = parseInt(parts[1], 10);
+      year = parseInt(parts[2], 10);
+    }
+    if (year && monIdx !== undefined && day) {
+      const d = new Date(Date.UTC(year, monIdx, day));
+      return d.toISOString().slice(0, 10);
+    }
+  }
+  const parsed = new Date(raw);
+  return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString().slice(0, 10);
+}
+
+function addDurationToDate(isoDate, durationStr) {
+  const base = parseFlexibleDate(isoDate) || todayIsoDate();
+  const [y, m, d] = base.split('-').map(Number);
+  const dur = String(durationStr || '').toLowerCase();
+
+  let addMonths = 1;
+  const yearMatch = dur.match(/(\d+)\s*year/);
+  const monthMatch = dur.match(/(\d+)\s*month/);
+  if (yearMatch) {
+    addMonths = parseInt(yearMatch[1], 10) * 12;
+  } else if (monthMatch) {
+    addMonths = parseInt(monthMatch[1], 10);
+  } else if (dur.includes('annual') || dur.includes('yearly')) {
+    addMonths = 12;
+  } else if (dur.includes('quarter')) {
+    addMonths = 3;
+  }
+
+  const next = new Date(Date.UTC(y, m - 1 + addMonths, d));
+  return next.toISOString().slice(0, 10);
+}
+
+function inferCategoryFromDescription(desc) {
+  const s = String(desc || '').toLowerCase();
+  if (s.includes('domain') || s.includes('.in') || s.includes('.com')) return 'Domains';
+  if (s.includes('seo') || s.includes('search engine') || s.includes('optimisation')) return 'SEO';
+  if (s.includes('server') || s.includes('database') || s.includes('vps')) return 'Server';
+  if (s.includes('ssl') || s.includes('security')) return 'SSL & Security';
+  return 'Cloud Services';
+}
+
 function isValidAdminKey(candidate) {
   if (!config.billingAdminKey || typeof candidate !== 'string') return false;
   const a = Buffer.from(candidate.trim());
@@ -103,6 +170,9 @@ function sanitizeBill(bill, { includeToken = false, baseUrl = '' } = {}) {
     amountPaid: bill.amountPaid,
     balanceDue: bill.balanceDue,
     dueDate: bill.dueDate,
+    lastPaidDate: bill.lastPaidDate || '',
+    sourceInvoiceId: bill.sourceInvoiceId || '',
+    nextBillId: bill.nextBillId || '',
     status: bill.status,
     issuer: bill.issuer || 'DP Web Hosting & Domains',
     reminderCount: bill.reminderCount || 0,
@@ -182,6 +252,9 @@ function createBill(input = {}) {
     amountPaid: 0,
     balanceDue: totalAmount,
     dueDate,
+    lastPaidDate: String(input.lastPaidDate || '').trim(),
+    sourceInvoiceId: String(input.sourceInvoiceId || '').trim(),
+    nextBillId: '',
     status,
     issuer: String(input.issuer || 'DP Web Hosting & Domains').trim().slice(0, 100),
     paymentToken: crypto.randomBytes(24).toString('hex'),
@@ -258,6 +331,41 @@ async function settleBill({ bill, paymentMethod, paymentReference }) {
   bill.paymentMethod = String(paymentMethod || 'UPI').trim().slice(0, 40);
   bill.paymentReference = ref;
   bill.paidAt = new Date().toISOString();
+
+  // Automatically schedule the next recurring bill from the date of bill paid + billing period
+  let nextBill = null;
+  if (bill.billingPeriod) {
+    const paidIso = bill.paidAt.slice(0, 10);
+    const baseDate = bill.dueDate && bill.dueDate > paidIso ? bill.dueDate : paidIso;
+    const nextDue = addDurationToDate(baseDate, bill.billingPeriod);
+    const alreadyScheduled = state.bills.some(
+      (b) =>
+        b.billId !== bill.billId &&
+        b.status !== 'Paid' &&
+        b.email === bill.email &&
+        b.description === bill.description &&
+        b.dueDate === nextDue
+    );
+    if (!alreadyScheduled) {
+      nextBill = createBill({
+        clientUsername: bill.clientUsername,
+        clientName: bill.clientName,
+        email: bill.email,
+        phone: bill.phone,
+        serviceCategory: bill.serviceCategory,
+        description: bill.description,
+        billingPeriod: bill.billingPeriod,
+        currency: bill.currency,
+        subtotal: bill.subtotal,
+        taxRate: bill.taxRate,
+        dueDate: nextDue,
+        lastPaidDate: paidIso,
+        sourceInvoiceId: bill.billId,
+        issuer: bill.issuer
+      });
+      bill.nextBillId = nextBill.billId;
+    }
+  }
   saveStore();
 
   let receiptResult = { deliveredVia: 'skipped', subject: '' };
@@ -284,7 +392,7 @@ async function settleBill({ bill, paymentMethod, paymentReference }) {
     });
   }
 
-  return { bill, receiptResult };
+  return { bill, nextBill, receiptResult };
 }
 
 async function collectDueBills({ baseUrl, forceAll = false } = {}) {
@@ -357,59 +465,75 @@ function getBillingSummary() {
 }
 
 function ensureSeededBills() {
-  if (state.bills.length > 0) return false;
+  // Replace old generic placeholder bills (no sourceInvoiceId & all unpaid)
+  const hasOnlyLegacyPlaceholders =
+    state.bills.length > 0 &&
+    state.bills.every((b) => !b.sourceInvoiceId && b.status !== 'Paid');
+  if (hasOnlyLegacyPlaceholders) {
+    state.bills = [];
+  }
 
   const client = findClientByIdentifier('hrmasalas2406');
-  if (!client) return false;
+  if (!client || !Array.isArray(client.invoices)) return false;
 
-  const offsetDate = (days) => new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
-
-  const presets = [
-    {
-      clientUsername: client.username,
-      clientName: client.name,
-      email: client.email,
-      phone: client.phone,
-      serviceCategory: 'Domains',
-      description: 'Domain Renewal & WHOIS Privacy — hrmasalas.in',
-      billingPeriod: '1 Year Renewal',
-      currency: 'INR',
-      subtotal: 1200,
-      taxRate: 18,
-      dueDate: offsetDate(7)
-    },
-    {
-      clientUsername: client.username,
-      clientName: client.name,
-      email: client.email,
-      phone: client.phone,
-      serviceCategory: 'Server',
-      description: 'Cloud Server + Managed Database (NVMe 4 vCPU)',
-      billingPeriod: 'Monthly — Dec 2026',
-      currency: 'INR',
-      subtotal: 4500,
-      taxRate: 18,
-      dueDate: offsetDate(3)
-    },
-    {
-      clientUsername: client.username,
-      clientName: client.name,
-      email: client.email,
-      phone: client.phone,
-      serviceCategory: 'SEO',
-      description: 'Search Engine Optimisation (Google & Local SEO)',
-      billingPeriod: 'Quarterly Retainer',
-      currency: 'INR',
-      subtotal: 4000,
-      taxRate: 18,
-      dueDate: offsetDate(-3)
+  // Pick the latest paid invoice per distinct service
+  const latestByService = new Map();
+  for (const inv of client.invoices) {
+    const normKey = String(inv.description || '')
+      .toLowerCase()
+      .replace(/development server/g, 'developer server')
+      .trim();
+    const paidIso = parseFlexibleDate(inv.paidDate || inv.date);
+    if (!paidIso) continue;
+    const prev = latestByService.get(normKey);
+    if (!prev || paidIso > prev.paidIso) {
+      latestByService.set(normKey, { inv, paidIso });
     }
-  ];
-
-  for (const p of presets) {
-    createBill(p);
   }
-  return true;
+
+  let changed = 0;
+  for (const [normKey, { inv, paidIso }] of latestByService.entries()) {
+    const nextDue = addDurationToDate(paidIso, inv.duration || '1 month');
+    // Check if an unpaid bill already exists for this service
+    const existingIdx = state.bills.findIndex((b) => {
+      if (b.status === 'Paid') return false;
+      const bKey = String(b.description || '')
+        .toLowerCase()
+        .replace(/development server/g, 'developer server')
+        .trim();
+      return bKey === normKey && b.email === client.email;
+    });
+
+    if (existingIdx !== -1) {
+      const existing = state.bills[existingIdx];
+      if (existing.sourceInvoiceId === inv.invoiceId) continue;
+      // Superseded by a newer paid invoice — remove old unpaid bill and recreate from latest paid date
+      state.bills.splice(existingIdx, 1);
+    } else if (state.bills.some((b) => b.sourceInvoiceId === inv.invoiceId)) {
+      continue;
+    }
+
+    createBill({
+      clientUsername: client.username,
+      clientName: client.name,
+      email: client.email,
+      phone: client.phone,
+      serviceCategory: inferCategoryFromDescription(inv.description),
+      description: inv.description,
+      billingPeriod: inv.duration || '1 month',
+      currency: 'INR',
+      subtotal: inv.taxableINR,
+      taxRate: 18,
+      dueDate: nextDue,
+      lastPaidDate: paidIso,
+      sourceInvoiceId: inv.invoiceId,
+      issuer: inv.issuer || 'DP Web Hosting & Domains'
+    });
+    changed += 1;
+  }
+
+  if (changed > 0) saveStore();
+  return changed > 0;
 }
 
 function startAutoBillReminderLoop() {

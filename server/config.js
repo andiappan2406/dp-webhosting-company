@@ -22,7 +22,7 @@ for (const filename of ['.env.local', '.env']) {
 }
 
 const config = {
-  maintenanceMode: process.env.MAINTENANCE_MODE !== 'false',
+  maintenanceMode: process.env.MAINTENANCE_MODE === 'true',
   port: parseInt(process.env.PORT || '10000', 10),
   nodeEnv: process.env.NODE_ENV || 'development',
   authSecret: process.env.AUTH_SECRET || crypto.randomBytes(32).toString('hex'),
@@ -30,6 +30,8 @@ const config = {
   corsOrigin: process.env.CORS_ORIGIN || '*',
 
   mailFrom: process.env.MAIL_FROM || 'DP Host Concierge <onboarding@resend.dev>',
+  mailjetApiKey: process.env.MAILJET_API_KEY || '',
+  mailjetSecretKey: process.env.MAILJET_SECRET_KEY || '',
   resendApiKey: process.env.RESEND_API_KEY || '',
   brevoApiKey: process.env.BREVO_API_KEY || '',
   smtpHost: process.env.SMTP_HOST || '',

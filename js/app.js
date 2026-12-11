@@ -138,6 +138,18 @@ function initCurrencySelector() {
 let activeBillingCycle = 'annual'; // 'monthly' | 'annual'
 
 const PLAN_PRICES = {
+  domain7k: {
+    monthly: 9.40,
+    annual: 83.29,
+    oldPrice: 116.47,
+    fixedINRMonthly: 799,
+    fixedINRAnnual: 7080,
+    fixedINROld: 9900,
+    isFlatAnnual: true,
+    saveAnnual: 'Save 28%',
+    saveMonthly: 'Starter Pack',
+    name: 'Domain & Starter 7K'
+  },
   starter: {
     monthly: 189.00,
     annual: 149.00,
@@ -194,32 +206,55 @@ function updatePlanPricesUI() {
     const cycleEl = document.getElementById(`cycle-${key}`);
     const renewEl = document.getElementById(`renew-${key}`);
     const priceData = PLAN_PRICES[key];
-    const amount = activeBillingCycle === 'annual' ? priceData.annual : priceData.monthly;
+    const isAnnual = activeBillingCycle === 'annual';
+    const amount = isAnnual ? priceData.annual : priceData.monthly;
+    const fixedINR = isAnnual ? (priceData.fixedINRAnnual ?? null) : (priceData.fixedINRMonthly ?? null);
 
     if (el) {
       el.setAttribute('data-usd', amount);
-      el.textContent = CartEngine.formatPrice(amount);
+      if (fixedINR !== null) el.setAttribute('data-inr', fixedINR);
+      el.textContent = CartEngine.formatPrice(amount, { fixedINR });
     }
     if (oldEl) {
       oldEl.setAttribute('data-usd', priceData.oldPrice);
-      oldEl.textContent = CartEngine.formatPrice(priceData.oldPrice);
+      if (priceData.fixedINROld) oldEl.setAttribute('data-inr', priceData.fixedINROld);
+      oldEl.textContent = CartEngine.formatPrice(priceData.oldPrice, { fixedINR: priceData.fixedINROld ?? null });
     }
     if (saveEl) {
-      saveEl.textContent = activeBillingCycle === 'annual' ? priceData.saveAnnual : priceData.saveMonthly;
+      saveEl.textContent = isAnnual ? priceData.saveAnnual : priceData.saveMonthly;
     }
     if (cycleEl) {
-      cycleEl.textContent = activeBillingCycle === 'annual' ? '/mo (billed annually)' : '/mo (billed monthly)';
+      if (priceData.isFlatAnnual && isAnnual) {
+        cycleEl.textContent =
+          CartEngine.getCurrency() === 'INR'
+            ? '/yr (₹6,000 + 18% GST)'
+            : '/yr (billed annually)';
+      } else {
+        cycleEl.textContent = isAnnual ? '/mo (billed annually)' : '/mo (billed monthly)';
+      }
     }
     if (renewEl) {
-      renewEl.textContent = activeBillingCycle === 'annual'
-        ? `Renews at ${CartEngine.formatPrice(priceData.monthly)}/mo`
-        : 'Flexible month-to-month concierge retainer';
+      if (priceData.isFlatAnnual) {
+        renewEl.textContent = isAnnual
+          ? (CartEngine.getCurrency() === 'INR'
+            ? 'Includes ₹6,000 base + ₹1,080 GST (18%)'
+            : 'Includes 1st Yr Domain + NVMe Starter')
+          : 'Flexible month-to-month starter plan';
+      } else {
+        renewEl.textContent = isAnnual
+          ? `Renews at ${CartEngine.formatPrice(priceData.monthly)}/mo`
+          : 'Flexible month-to-month concierge retainer';
+      }
     }
     if (badgeEl) {
       if (key === 'business') {
-        badgeEl.textContent = activeBillingCycle === 'annual' ? 'Free .COM + Dedicated Engineer' : 'Priority Concierge';
+        badgeEl.textContent = isAnnual ? 'Free .COM + Dedicated Engineer' : 'Priority Concierge';
+      } else if (key === 'domain7k') {
+        badgeEl.textContent = isAnnual
+          ? (CartEngine.getCurrency() === 'INR' ? 'Domain + 18% GST Pack' : 'Annual Starter + Domain')
+          : 'Entry Starter Plan';
       } else {
-        badgeEl.textContent = activeBillingCycle === 'annual' ? 'Annual Privilege + Free Domain' : 'Monthly Retainer';
+        badgeEl.textContent = isAnnual ? 'Annual Privilege + Free Domain' : 'Monthly Retainer';
       }
     }
   });
@@ -230,19 +265,36 @@ function selectHostingPlan(planKey) {
   if (!plan) return;
 
   const isAnnual = activeBillingCycle === 'annual';
-  const monthlyRate = isAnnual ? plan.annual : plan.monthly;
-  const totalChargeUSD = isAnnual ? monthlyRate * 12 : monthlyRate;
+  let totalChargeUSD;
+  if (plan.isFlatAnnual) {
+    const fixedINR = isAnnual ? plan.fixedINRAnnual : plan.fixedINRMonthly;
+    const inrRate = CartEngine.getCurrencies().INR?.rate || 85.0;
+    totalChargeUSD =
+      CartEngine.getCurrency() === 'INR' && fixedINR
+        ? fixedINR / inrRate
+        : (isAnnual ? plan.annual : plan.monthly);
+  } else {
+    const monthlyRate = isAnnual ? plan.annual : plan.monthly;
+    totalChargeUSD = isAnnual ? monthlyRate * 12 : monthlyRate;
+  }
 
   CartEngine.addItem({
     type: 'hosting',
     name: `${plan.name} Hosting`,
-    billing: isAnnual ? 'Annual Subscription (12 Mos)' : '1 Month Subscription',
+    billing: plan.isFlatAnnual
+      ? (isAnnual ? 'Annual Bundle (₹6,000 + 18% GST • 1 Yr Domain)' : '1 Month Starter Subscription')
+      : (isAnnual ? 'Annual Subscription (12 Mos)' : '1 Month Subscription'),
     basePriceUSD: parseFloat(totalChargeUSD.toFixed(2)),
     includesDomain: isAnnual
   });
 
   if (isAnnual) {
-    CartEngine.showToast('Annual plan includes 1 Year Free .com Domain! Claim by searching above.', 'success');
+    CartEngine.showToast(
+      plan.isFlatAnnual
+        ? 'Domain & Starter 7K (₹7,080 incl. GST) added with 1 Year Free Domain!'
+        : 'Annual plan includes 1 Year Free .com Domain! Claim by searching above.',
+      'success'
+    );
   }
 }
 
@@ -785,3 +837,170 @@ function initCounterAnimations() {
     runCounter();
   }
 }
+
+/* ==========================================================================
+   LIVE NETWORK STATUS & MANDATORY LEGAL/COMPLIANCE MODALS
+   ========================================================================== */
+(() => {
+  const LEGAL_DOCS = {
+    privacy: {
+      title: 'Privacy Policy & Data Protection (GDPR / DPDP)',
+      html: `
+        <p><strong>Effective Date:</strong> January 1, 2026 &middot; <strong>Entity:</strong> DP Web Hosting &amp; Domain Registrar Company</p>
+        <h4>1. Information We Collect</h4>
+        <p>We collect only the information required to provision cloud infrastructure, register ICANN domains, issue tax invoices, and deliver 24/7 NOC support: account name, corporate email, billing address, tax/GST identifiers, and technical telemetry (IP logs for security/DDoS mitigation).</p>
+        <h4>2. Data Sovereignty &amp; Encryption</h4>
+        <p>Customer workloads remain pinned to your chosen Tier IV datacenter region (US, EU Frankfurt, UK London, Mumbai, Singapore, or Tokyo). All data in transit uses TLS 1.3 and storage volumes use AES-256 encryption at rest.</p>
+        <h4>3. WHOIS Privacy &amp; Third Parties</h4>
+        <p>We never sell customer data. WHOIS Privacy Guard masks registrant contact details on public RDAP/WHOIS lookups by default for eligible TLDs.</p>
+      `
+    },
+    msa: {
+      title: 'Enterprise Master Services Agreement (MSA) & Terms of Service',
+      html: `
+        <p><strong>Scope:</strong> Governs all Shared Cloud, Managed VPS, Dedicated Bare-Metal, and Domain Registration services provided by dpweb.</p>
+        <h4>1. Provisioning &amp; Billing Cycles</h4>
+        <p>Services are billed in advance on monthly, semi-annual, or annual terms. Invoices are generated 14 days prior to renewal. Unpaid balances beyond 7 days past due may result in temporary service suspension until settled.</p>
+        <h4>2. Backups &amp; Customer Responsibility</h4>
+        <p>While dpweb performs automated daily off-site snapshots, clients remain responsible for maintaining independent backups of mission-critical databases and application code.</p>
+        <h4>3. 30-Day Money-Back Guarantee</h4>
+        <p>New cloud hosting plans are eligible for a full refund within 30 days of initial activation. Domain registrations, SSL certificates, and custom dedicated hardware setups are non-refundable once provisioned with the registry.</p>
+      `
+    },
+    aup: {
+      title: 'Acceptable Use Policy (AUP)',
+      html: `
+        <p>To protect network integrity and IP reputation across all 42 edge PoPs, the following activities are strictly prohibited:</p>
+        <ul>
+          <li>Unsolicited bulk email (SPAM), phishing kits, credential harvesting, or malware distribution.</li>
+          <li>DDoS amplification, port scanning, unauthorized vulnerability probing, or crypto-mining on shared/VPS nodes.</li>
+          <li>Hosting copyright-infringing material, CSAM, or content violating local sovereign law in the selected datacenter jurisdiction.</li>
+        </ul>
+        <p>Violations may result in immediate null-routing or suspension by our 24/7 Abuse &amp; Trust Desk.</p>
+      `
+    },
+    icann: {
+      title: 'ICANN Registrant Rights, Renewals & Transfer Policy',
+      html: `
+        <p><strong>ICANN Accredited Registrar ID:</strong> 89410</p>
+        <h4>1. Domain Lifecycle &amp; Grace Periods</h4>
+        <p>Domains renew automatically when Auto-Renew is enabled. Expired domains enter a 30-day Renewal Grace Period, followed by a 30-day Redemption Grace Period (subject to registry redemption fees) prior to public release.</p>
+        <h4>2. Registrar Lock &amp; EPP Auth Codes</h4>
+        <p>Transfer Lock is enabled by default to prevent unauthorized hijacking. Clients may unlock domains and request EPP/Auth codes at any time via the Client Console.</p>
+        <h4>3. Registrant Verification</h4>
+        <p>Per ICANN rules, new registrations and registrant email changes require email verification within 15 days to avoid temporary DNS hold.</p>
+      `
+    },
+    sla: {
+      title: '99.999% Network & Infrastructure Uptime SLA',
+      html: `
+        <p>dpweb guarantees <strong>99.999% network availability</strong>, redundant Tier IV power delivery, and Anycast DNS resolution.</p>
+        <h4>SLA Service Credit Schedule</h4>
+        <ul>
+          <li><strong>99.90% – 99.998% Uptime:</strong> 10% monthly service credit</li>
+          <li><strong>99.00% – 99.89% Uptime:</strong> 25% monthly service credit</li>
+          <li><strong>Below 99.00% Uptime:</strong> 100% monthly service credit</li>
+        </ul>
+        <p>Scheduled maintenance windows announced at least 72 hours in advance and customer-initiated reboots are excluded from downtime calculations.</p>
+      `
+    },
+    security: {
+      title: 'Security, Compliance & Responsible Disclosure',
+      html: `
+        <p><strong>Certifications &amp; Controls:</strong> SOC 2 Type II audited processes, ISO 27001 aligned physical security, PCI-DSS compliant payment tokenization, and HIPAA-ready private clusters.</p>
+        <h4>Abuse &amp; Vulnerability Reporting</h4>
+        <p>To report network abuse, DMCA notices, or security vulnerabilities, open a Critical ticket in the Client Console or contact <strong>security@dpweb.in</strong>. Validated responsible disclosures are acknowledged within 4 hours.</p>
+      `
+    }
+  };
+
+  async function openNetworkStatusModal() {
+    const modal = document.getElementById('network-status-modal');
+    const body = document.getElementById('network-status-body');
+    if (!modal || !body) return;
+    body.innerHTML = '<p style="color:var(--text-muted);font-size:0.88rem;">Querying global NOC telemetry...</p>';
+    modal.showModal();
+
+    try {
+      const apiBase = localStorage.getItem('dp_api_base') || '';
+      const resp = await fetch(`${apiBase.replace(/\/+$/, '')}/api/status`);
+      const data = await resp.json();
+      if (!resp.ok || !data?.nodes) throw new Error('Failed');
+
+      const rows = data.nodes.map((n) => `
+        <tr>
+          <td><strong>${n.region}</strong></td>
+          <td style="font-family:var(--font-mono);font-size:0.82rem;">${n.latencyMs} ms</td>
+          <td style="font-family:var(--font-mono);font-size:0.82rem;">${n.loadPct}%</td>
+          <td style="font-family:var(--font-mono);font-size:0.82rem;">${n.uptime}</td>
+          <td><span class="status-indicator is-active">${n.status}</span></td>
+        </tr>
+      `).join('');
+
+      body.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;padding:0.85rem 1rem;border-radius:var(--radius-sm);margin-bottom:1rem;">
+          <div><strong>● ${data.overall}</strong> &middot; SLA Target: ${data.sla}</div>
+          <div style="font-size:0.78rem;font-family:var(--font-mono);">Server Uptime: ${Math.floor((data.uptimeSeconds || 0) / 60)}m</div>
+        </div>
+        <div class="console-data-table-wrap">
+          <table class="console-data-table">
+            <thead>
+              <tr><th>Datacenter / Service</th><th>Latency</th><th>Load</th><th>30d Uptime</th><th>Status</th></tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+    } catch {
+      body.innerHTML = '<p style="color:#dc2626;font-size:0.88rem;">Unable to reach telemetry API right now. Please try again in a moment.</p>';
+    }
+  }
+
+  function openLegalDocModal(key) {
+    const doc = LEGAL_DOCS[key] || LEGAL_DOCS.msa;
+    const modal = document.getElementById('legal-doc-modal');
+    const title = document.getElementById('legal-doc-title');
+    const body = document.getElementById('legal-doc-body');
+    if (!modal || !title || !body) return;
+    title.textContent = doc.title;
+    body.innerHTML = doc.html;
+    modal.showModal();
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-open-status]').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        e.preventDefault();
+        openNetworkStatusModal();
+      });
+    });
+    document.querySelectorAll('[data-legal-doc]').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        e.preventDefault();
+        openLegalDocModal(el.getAttribute('data-legal-doc'));
+      });
+    });
+    document.getElementById('close-network-status-btn')?.addEventListener('click', () => {
+      document.getElementById('network-status-modal')?.close();
+    });
+    document.getElementById('close-legal-doc-btn')?.addEventListener('click', () => {
+      document.getElementById('legal-doc-modal')?.close();
+    });
+    document.getElementById('close-invoice-view-btn')?.addEventListener('click', () => {
+      document.getElementById('invoice-view-modal')?.close();
+    });
+    document.getElementById('close-html-preview-btn')?.addEventListener('click', () => {
+      document.getElementById('html-preview-modal')?.close();
+    });
+    document.querySelectorAll('.chat-quick-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const input = document.getElementById('chat-input');
+        const form = document.getElementById('chat-form');
+        if (input && form) {
+          input.value = chip.getAttribute('data-chat-q') || '';
+          form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+        }
+      });
+    });
+  });
+})();

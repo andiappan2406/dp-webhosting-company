@@ -86,9 +86,12 @@ const CartEngine = (() => {
     });
   }
 
-  function formatPrice(usdAmount, { round = false } = {}) {
+  function formatPrice(usdAmount, { round = false, fixedINR = null } = {}) {
     const cur = CURRENCIES[currentCurrency] || CURRENCIES.USD;
-    const converted = Number(usdAmount || 0) * cur.rate;
+    const converted =
+      currentCurrency === 'INR' && fixedINR !== null && !isNaN(fixedINR)
+        ? Number(fixedINR)
+        : Number(usdAmount || 0) * cur.rate;
     const decimals = round || cur.decimals === 0 ? 0 : cur.decimals;
     const valueToFormat = decimals === 0 ? Math.round(converted) : converted;
 
@@ -314,9 +317,11 @@ const CartEngine = (() => {
     const priceElements = document.querySelectorAll('[data-usd]');
     priceElements.forEach((el) => {
       const usd = parseFloat(el.getAttribute('data-usd'));
+      const inrAttr = el.getAttribute('data-inr');
+      const fixedINR = inrAttr !== null ? parseFloat(inrAttr) : null;
       const round = el.getAttribute('data-round') === 'true';
       if (!isNaN(usd)) {
-        el.textContent = formatPrice(usd, { round });
+        el.textContent = formatPrice(usd, { round, fixedINR });
       }
     });
 

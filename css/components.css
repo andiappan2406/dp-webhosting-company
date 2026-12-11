@@ -527,10 +527,14 @@
   box-shadow: 0 3px 10px rgba(8, 36, 26, 0.25);
 }
 
+#hosting-plans .container {
+  max-width: 1400px;
+}
+
 .pricing-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1.5rem;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1.1rem;
   align-items: stretch;
 }
 
@@ -538,7 +542,7 @@
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  padding: 2.25rem 1.65rem;
+  padding: 2rem 1.25rem;
   display: flex;
   flex-direction: column;
   position: relative;
@@ -1510,6 +1514,13 @@ dialog::backdrop {
 }
 
 /* Responsiveness */
+@media (max-width: 1240px) {
+  .pricing-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+  }
+}
+
 @media (max-width: 1120px) {
   .pricing-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -1732,6 +1743,204 @@ dialog::backdrop {
   color: var(--text-muted);
 }
 
+/* Clean Enterprise Overview Layouts (No Pastel Cards / No Clutter) */
+.console-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  margin-bottom: 1.5rem;
+  overflow: hidden;
+}
+
+.console-kpi-cell {
+  padding: 1rem 1.25rem;
+  border-right: 1px solid var(--border-subtle);
+}
+
+.console-kpi-cell:last-child {
+  border-right: none;
+}
+
+.console-kpi-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-bottom: 0.35rem;
+}
+
+.console-kpi-value {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.console-kpi-value.is-due {
+  color: #b91c1c;
+}
+
+.console-kpi-value.is-settled {
+  color: var(--color-primary);
+}
+
+.console-data-table-wrap {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+  background: var(--bg-surface);
+}
+
+.console-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+.console-data-table th {
+  text-align: left;
+  padding: 0.65rem 0.9rem;
+  background: var(--bg-surface-alt);
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+.console-data-table td {
+  padding: 0.8rem 0.9rem;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: middle;
+  color: var(--text-primary);
+}
+
+.console-data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.console-data-table tbody tr:hover {
+  background: var(--bg-surface-alt);
+}
+
+.console-data-table .num-col {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.console-data-table .act-col {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.status-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-indicator::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.status-indicator.is-active,
+.status-indicator.is-paid {
+  color: #047857;
+}
+
+.status-indicator.is-pending {
+  color: #4b5563;
+}
+
+.status-indicator.is-overdue {
+  color: #b91c1c;
+}
+
+.service-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+}
+
+.service-item {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.service-item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.service-item-name {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.service-item-meta {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.domain-list {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+
+.domain-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.domain-row:last-child {
+  border-bottom: none;
+}
+
+@media (max-width: 900px) {
+  .console-kpi-strip {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .console-kpi-cell:nth-child(2) {
+    border-right: none;
+  }
+  .console-kpi-cell:nth-child(1),
+  .console-kpi-cell:nth-child(2) {
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .service-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* File Manager Layout */
 .file-manager-layout {
   display: grid;
@@ -1916,5 +2125,138 @@ dialog::backdrop {
   .console-tabs-bar,
   .console-body {
     padding: 1.15rem;
+  }
+  .console-dns-form,
+  .console-2col-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Telemetry Bars, App Installer, DNS Presets & Dark-Mode-Safe Ticket Threads */
+.telemetry-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+  margin: 0.85rem 0;
+  padding: 0.85rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-subtle);
+}
+
+.telemetry-metric-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  margin-bottom: 0.35rem;
+}
+
+.telemetry-bar {
+  width: 100%;
+  height: 7px;
+  border-radius: 9999px;
+  background: var(--border-subtle);
+  overflow: hidden;
+}
+
+.telemetry-bar-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, var(--color-emerald), #10b981);
+  transition: width 0.3s ease;
+}
+
+.app-installer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.85rem;
+}
+
+.app-card {
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.dns-preset-bar {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.85rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-subtle);
+  align-items: center;
+}
+
+.ticket-msg {
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.ticket-msg.is-staff {
+  background: rgba(16, 185, 129, 0.09);
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.chat-quick-chips {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  padding: 0.5rem 0.85rem;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+
+.chat-quick-chip {
+  font-size: 0.74rem;
+  padding: 0.28rem 0.6rem;
+  border-radius: 9999px;
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.chat-quick-chip:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  #invoice-view-modal,
+  #invoice-view-modal #printable-invoice-sheet,
+  #invoice-view-modal #printable-invoice-sheet * {
+    visibility: visible !important;
+  }
+  #invoice-view-modal {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+  }
+  #invoice-view-modal .modal-header,
+  #invoice-view-modal #modal-print-inv-btn,
+  #invoice-view-modal #modal-email-inv-btn {
+    display: none !important;
   }
 }

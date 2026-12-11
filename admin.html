@@ -141,34 +141,34 @@
         grid-template-columns: 1fr;
       }
     }
-    body.maintenance-active {
-      overflow: hidden !important;
+    .admin-ticket-msg {
+      padding: 0.75rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
     }
-    #maintenance-screen {
-      position: fixed;
-      inset: 0;
-      z-index: 99999;
-      background: linear-gradient(145deg, #071e16 0%, #0f3d2e 55%, #08241a 100%);
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .admin-ticket-msg.is-staff {
+      background: rgba(16, 185, 129, 0.09);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+    dialog#admin-client-modal {
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
       padding: 1.5rem;
-      text-align: center;
+      max-width: 780px;
+      width: 94vw;
+      background: var(--bg-card);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-lg);
+      margin: auto;
+    }
+    dialog#admin-client-modal::backdrop {
+      background: rgba(7, 30, 22, 0.65);
+      backdrop-filter: blur(4px);
     }
   </style>
 </head>
-<body class="maintenance-active">
-  <div id="maintenance-screen" role="alert">
-    <div style="max-width:520px;width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:20px;padding:2.5rem 2rem;backdrop-filter:blur(18px);">
-      <div style="display:inline-flex;align-items:center;gap:0.45rem;padding:0.35rem 0.9rem;border-radius:9999px;background:rgba(255,255,255,0.1);color:#f3c44d;font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:1.1rem;">🛠️ Scheduled Maintenance</div>
-      <h1 style="font-size:1.85rem;color:#ffffff;margin-bottom:0.75rem;">Server Under Maintenance</h1>
-      <p style="font-size:0.98rem;color:rgba(255,255,255,0.85);line-height:1.65;margin-bottom:1.5rem;">
-        The dpweb server is temporarily down for maintenance. Please try after some time.
-      </p>
-      <button type="button" onclick="window.location.reload()" class="btn btn-gold">↻ Check Again</button>
-    </div>
-  </div>
+<body>
   <header class="admin-topbar">
     <div class="container admin-topbar-inner">
       <a href="/admin.html" class="admin-brand">
@@ -244,12 +244,20 @@
       <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;flex-wrap:wrap;">
         <div>
           <div class="section-tag" style="margin-bottom:0.4rem;">Executive Operations</div>
-          <h2 style="margin:0;font-size:1.7rem;">Billing Collection &amp; Infrastructure Desk</h2>
+          <h2 style="margin:0;font-size:1.7rem;">Hosting, NOC &amp; Billing Control Desk</h2>
           <p id="admin-signed-in-label" style="margin:4px 0 0;font-size:0.86rem;color:var(--text-secondary);"></p>
         </div>
-        <button type="button" id="admin-collect-due-top-btn" class="btn btn-primary">
-          Collect All Due Bills (Email Reminders)
-        </button>
+        <div style="display:flex;gap:0.6rem;flex-wrap:wrap;align-items:center;">
+          <button type="button" id="admin-maintenance-btn" class="btn btn-secondary btn-sm">
+            Maintenance: OFF
+          </button>
+          <button type="button" id="admin-export-csv-btn" class="btn btn-secondary btn-sm">
+            Export CSV
+          </button>
+          <button type="button" id="admin-collect-due-top-btn" class="btn btn-primary">
+            Collect All Due Bills (Email Reminders)
+          </button>
+        </div>
       </div>
 
       <div id="admin-kpi-grid" class="admin-kpi-grid"></div>
@@ -257,15 +265,26 @@
       <div id="admin-dispatch-banner" style="display:none;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:var(--radius-md);padding:0.95rem 1.15rem;margin-bottom:1.25rem;font-size:0.85rem;"></div>
 
       <div class="admin-nav-tabs">
-        <button type="button" class="btn btn-sm btn-primary admin-section-tab" data-tab="collection">Bill Collection &amp; Mailing</button>
-        <button type="button" class="btn btn-sm btn-secondary admin-section-tab" data-tab="logs">Mail Dispatch Logs</button>
-        <button type="button" class="btn btn-sm btn-secondary admin-section-tab" data-tab="clients">Clients &amp; Invoices</button>
-        <button type="button" class="btn btn-sm btn-secondary admin-section-tab" data-tab="orders">Orders &amp; Subscribers</button>
+        <button type="button" class="btn btn-sm btn-primary admin-section-tab" data-tab="collection">💳 Bill Collection &amp; Mailing</button>
+        <button type="button" class="btn btn-sm btn-secondary admin-section-tab" data-tab="services">🖥️ Servers &amp; Provisioning</button>
+        <button type="button" class="btn btn-sm btn-secondary admin-section-tab" data-tab="tickets">🎫 Support Desk</button>
+        <button type="button" class="btn btn-sm btn-secondary admin-section-tab" data-tab="orders">📦 Orders &amp; Subscribers</button>
+        <button type="button" class="btn btn-sm btn-secondary admin-section-tab" data-tab="clients">👥 Clients 360°</button>
+        <button type="button" class="btn btn-sm btn-secondary admin-section-tab" data-tab="logs">📧 Mail Logs</button>
+        <button type="button" class="btn btn-sm btn-secondary admin-section-tab" data-tab="audit">🛡️ Audit &amp; System</button>
       </div>
 
       <div id="admin-tab-content"></div>
     </section>
   </main>
+
+  <dialog id="admin-client-modal" aria-labelledby="admin-client-modal-title">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:0.85rem;margin-bottom:1rem;border-bottom:1px solid var(--border-subtle);">
+      <h3 id="admin-client-modal-title" style="margin:0;font-size:1.15rem;">Client 360° Inspector</h3>
+      <button type="button" id="close-admin-client-modal" class="btn btn-secondary btn-sm">&times; Close</button>
+    </div>
+    <div id="admin-client-modal-body" style="max-height:74vh;overflow-y:auto;"></div>
+  </dialog>
 
   <div class="toast-container" id="toast-container"></div>
   <script src="js/admin.js"></script>

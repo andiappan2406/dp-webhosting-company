@@ -2,6 +2,7 @@ const nodemailer = require('nodemailer');
 const config = require('./config');
 
 function getConfiguredProvider() {
+  if (config.mailjetApiKey && config.mailjetSecretKey) return 'mailjet';
   if (config.resendApiKey) return 'resend';
   if (config.brevoApiKey) return 'brevo';
   if (config.smtpHost && config.smtpUser && config.smtpPass) return 'smtp';
@@ -73,6 +74,38 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+async function sendViaMailjet({ to, subject, html, text }) {
+  const fromMatch = config.mailFrom.match(/^(.*)<([^>]+)>$/);
+  const fromEmail = fromMatch ? fromMatch[2].trim() : config.mailFrom.trim();
+  const fromName = fromMatch ? fromMatch[1].trim() : 'DP Host Concierge';
+  const auth = Buffer.from(`${config.mailjetApiKey}:${config.mailjetSecretKey}`).toString('base64');
+
+  const resp = await fetch('https://api.mailjet.com/v3.1/send', {
+    method: 'POST',
+    headers: {
+      Authorization: `Basic ${auth}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      Messages: [
+        {
+          From: { Email: fromEmail, Name: fromName },
+          To: [{ Email: to }],
+          Subject: subject,
+          TextPart: text,
+          HTMLPart: html
+        }
+      ]
+    })
+  });
+
+  if (!resp.ok) {
+    const body = await resp.text();
+    throw new Error(`Mailjet API error (${resp.status}): ${body}`);
+  }
+  return resp.json();
 }
 
 async function sendViaResend({ to, subject, html, text }) {
@@ -148,6 +181,10 @@ async function sendViaSmtp({ to, subject, html, text }) {
 async function sendMail({ to, subject, html, text }) {
   const provider = getConfiguredProvider();
 
+  if (provider === 'mailjet') {
+    await sendViaMailjet({ to, subject, html, text });
+    return { deliveredVia: 'mailjet' };
+  }
   if (provider === 'resend') {
     await sendViaResend({ to, subject, html, text });
     return { deliveredVia: 'resend' };
