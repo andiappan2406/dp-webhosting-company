@@ -138,6 +138,17 @@ function initCurrencySelector() {
 let activeBillingCycle = 'annual'; // 'monthly' | 'annual'
 
 const PLAN_PRICES = {
+  basic4k: {
+    monthly: 47.06,
+    annual: 47.06,
+    oldPrice: 58.82,
+    fixedINRMonthly: 4000,
+    fixedINRAnnual: 4000,
+    fixedINROld: 5000,
+    saveAnnual: 'Save 20%',
+    saveMonthly: 'Save 20%',
+    name: 'Basic Server & Database'
+  },
   domain7k: {
     monthly: 9.40,
     annual: 83.29,
@@ -234,7 +245,9 @@ function updatePlanPricesUI() {
       }
     }
     if (renewEl) {
-      if (priceData.isFlatAnnual) {
+      if (key === 'basic4k') {
+        renewEl.textContent = 'Includes Cloud Server + Managed Database';
+      } else if (priceData.isFlatAnnual) {
         renewEl.textContent = isAnnual
           ? (CartEngine.getCurrency() === 'INR'
             ? 'Includes ₹6,000 base + ₹1,080 GST (18%)'
@@ -247,7 +260,9 @@ function updatePlanPricesUI() {
       }
     }
     if (badgeEl) {
-      if (key === 'business') {
+      if (key === 'basic4k') {
+        badgeEl.textContent = 'Server + Database';
+      } else if (key === 'business') {
         badgeEl.textContent = isAnnual ? 'Free .COM + Dedicated Engineer' : 'Priority Concierge';
       } else if (key === 'domain7k') {
         badgeEl.textContent = isAnnual
@@ -265,16 +280,20 @@ function selectHostingPlan(planKey) {
   if (!plan) return;
 
   const isAnnual = activeBillingCycle === 'annual';
+  const inrRate = CartEngine.getCurrencies().INR?.rate || 85.0;
   let totalChargeUSD;
   if (plan.isFlatAnnual) {
     const fixedINR = isAnnual ? plan.fixedINRAnnual : plan.fixedINRMonthly;
-    const inrRate = CartEngine.getCurrencies().INR?.rate || 85.0;
     totalChargeUSD =
       CartEngine.getCurrency() === 'INR' && fixedINR
         ? fixedINR / inrRate
         : (isAnnual ? plan.annual : plan.monthly);
   } else {
-    const monthlyRate = isAnnual ? plan.annual : plan.monthly;
+    const fixedINRMonthly = isAnnual ? plan.fixedINRAnnual : plan.fixedINRMonthly;
+    const monthlyRate =
+      CartEngine.getCurrency() === 'INR' && fixedINRMonthly
+        ? fixedINRMonthly / inrRate
+        : (isAnnual ? plan.annual : plan.monthly);
     totalChargeUSD = isAnnual ? monthlyRate * 12 : monthlyRate;
   }
 

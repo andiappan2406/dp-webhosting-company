@@ -818,6 +818,38 @@
 
         <!-- Pricing Cards Grid -->
         <div class="pricing-grid">
+          <!-- Plan -1: Basic Server & Database (₹4,000/month) -->
+          <div class="pricing-card" id="plan-card-basic4k">
+            <div class="plan-header">
+              <span class="badge badge-success" id="badge-basic4k">Server + Database</span>
+              <h3 class="plan-name">Basic Server &amp; Database</h3>
+              <p class="plan-desc">Dedicated cloud server paired with a managed production database for apps, APIs, and business sites.</p>
+            </div>
+            <div class="plan-price-wrapper">
+              <div class="plan-strike-row">
+                <span class="plan-old-price" id="old-price-basic4k" data-usd="58.82" data-inr="5000">₹5,000</span>
+                <span class="plan-save-chip" id="save-chip-basic4k">Save 20%</span>
+              </div>
+              <div>
+                <span class="price-amount" id="price-basic4k" data-usd="47.06" data-inr="4000">₹4,000</span>
+                <span class="price-period" id="cycle-basic4k">/mo (billed monthly)</span>
+                <div class="plan-renewal-note" id="renew-basic4k">Includes Cloud Server + Managed Database</div>
+              </div>
+            </div>
+            <ul class="features-list">
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span><strong>Cloud Compute Server</strong> (2 Dedicated vCPUs)</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span><strong>Managed Database</strong> (MySQL / PostgreSQL)</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span><strong>4 GB ECC RAM</strong> &amp; 50 GB NVMe SSD</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span><strong>Full Root SSH</strong> &amp; Automated Backups</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>Free <strong>TLS 1.3 SSL</strong> &amp; Firewall Rules</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>Node.js, Python &amp; PHP 8.3 Ready</span></li>
+              <li class="feature-item"><span class="feature-icon-check">✓</span> <span>24/7 Infrastructure Monitoring</span></li>
+            </ul>
+            <button class="btn btn-primary" onclick="selectHostingPlan('basic4k')">
+              Choose Basic Server + DB
+            </button>
+          </div>
+
           <!-- Plan 0: Domain & Starter 7K (₹7,080 incl. GST) -->
           <div class="pricing-card" id="plan-card-domain7k">
             <div class="plan-header">
