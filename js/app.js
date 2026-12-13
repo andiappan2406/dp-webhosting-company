@@ -595,10 +595,10 @@ function showSuccessOrderModal(orderId) {
         <div><strong>Order Reference:</strong> <span style="font-family:var(--font-mono); color:var(--color-primary);">#${orderId}</span></div>
         <div><strong>Status:</strong> <span style="color:var(--color-emerald); font-weight:700;">Active & Online (99.99% SLA)</span></div>
         <div><strong>Global Nameservers:</strong> <code style="font-size:0.8rem; background:var(--bg-surface-alt); border:1px solid var(--border-subtle); padding:2px 6px; border-radius:4px;">ns1.dphost.com</code> / <code style="font-size:0.8rem; background:var(--bg-surface-alt); border:1px solid var(--border-subtle); padding:2px 6px; border-radius:4px;">ns2.dphost.com</code></div>
-        <div><strong>Control Panel URL:</strong> <a href="#" style="color:var(--color-primary); text-decoration:underline;">https://cpanel.dphost.com</a></div>
+        <div><strong>Hosting Mode:</strong> Managed Cloud Console (dpweb)</div>
       </div>
-      <button class="btn btn-primary" onclick="document.getElementById('order-success-modal').close()">
-        Access Client Control Panel
+      <button class="btn btn-primary" onclick="document.getElementById('order-success-modal').close(); if(typeof AuthEngine !== 'undefined'){ AuthEngine.openPortalModal(); }">
+        Access Client Console
       </button>
     </div>
   `;

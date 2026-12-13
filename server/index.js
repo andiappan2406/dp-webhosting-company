@@ -1178,6 +1178,21 @@ app.post('/api/client/dns/preset', (req, res) => {
       { id: 'dns_' + crypto.randomBytes(4).toString('hex'), type: 'MX', name: '@', value: 'smtp.google.com', ttl: 3600, priority: 1 },
       { id: 'dns_' + crypto.randomBytes(4).toString('hex'), type: 'TXT', name: '@', value: 'v=spf1 include:_spf.google.com ~all', ttl: 3600, priority: null }
     );
+  } else if (preset === 'cpanel-subdomain') {
+    const ip = String(req.body?.ip || '').trim();
+    if (!/^(?:\d{1,3}\.){3}\d{1,3}$/.test(ip)) {
+      return res.status(400).json({ error: 'Valid IPv4 address (e.g. 103.xx.xx.xx) is required for panel subdomain.' });
+    }
+    const sub = String(req.body?.host || 'panel').trim().toLowerCase().replace(/[^a-z0-9-]/g, '') || 'panel';
+    zone.records = zone.records.filter((r) => !(r.type === 'A' && r.name === sub));
+    zone.records.push({
+      id: 'dns_' + crypto.randomBytes(4).toString('hex'),
+      type: 'A',
+      name: sub,
+      value: ip,
+      ttl: 3600,
+      priority: null
+    });
   } else {
     return res.status(400).json({ error: 'Unknown DNS preset.' });
   }

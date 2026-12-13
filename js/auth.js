@@ -1323,11 +1323,11 @@ const AuthEngine = (() => {
     }
   }
 
-  async function applyDnsPreset(domain, preset) {
+  async function applyDnsPreset(domain, preset, extra = {}) {
     try {
       const { ok, data } = await apiFetch('/api/client/dns/preset', {
         method: 'POST',
-        body: JSON.stringify({ domain, preset })
+        body: JSON.stringify(Object.assign({ domain, preset }, extra))
       }, { retries: 1 });
       if (!ok || !data?.zone) {
         CartEngine.showToast(data?.error || 'Could not apply DNS preset.', 'error');
@@ -1969,6 +1969,7 @@ const AuthEngine = (() => {
               <div class="dns-preset-bar">
                 <span style="font-size:0.74rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;">1-Click Presets:</span>
                 <button type="button" class="btn btn-secondary btn-sm dns-preset-btn" data-preset="connect-server">Point to Server IP</button>
+                <button type="button" class="btn btn-secondary btn-sm dns-preset-btn" data-preset="cpanel-subdomain">cPanel Subdomain (panel)</button>
                 <button type="button" class="btn btn-secondary btn-sm dns-preset-btn" data-preset="dpweb-mail">DPWeb Mail (MX+SPF)</button>
                 <button type="button" class="btn btn-secondary btn-sm dns-preset-btn" data-preset="google-workspace">Google Workspace MX</button>
               </div>
@@ -2532,7 +2533,15 @@ const AuthEngine = (() => {
     section.querySelectorAll('.dns-preset-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const domain = document.getElementById('dns-zone-select')?.value || selectedDnsDomain || currentDnsZones[0]?.domain;
-        if (domain) applyDnsPreset(domain, btn.dataset.preset);
+        if (!domain) return;
+        const preset = btn.dataset.preset;
+        if (preset === 'cpanel-subdomain') {
+          const ip = window.prompt(`Enter HostingRaja / cPanel Server IPv4 address for panel.${domain} (e.g. 103.xx.xx.xx):`);
+          if (!ip || !ip.trim()) return;
+          applyDnsPreset(domain, preset, { ip: ip.trim(), host: 'panel' });
+          return;
+        }
+        applyDnsPreset(domain, preset);
       });
     });
     document.getElementById('dns-zone-select')?.addEventListener('change', (e) => {
