@@ -464,25 +464,35 @@ function getBillingSummary() {
   return totals;
 }
 
-function ensureSeededBills() {
-  // Replace old generic placeholder bills (no sourceInvoiceId & all unpaid)
-  const hasOnlyLegacyPlaceholders =
-    state.bills.length > 0 &&
-    state.bills.every((b) => !b.sourceInvoiceId && b.status !== 'Paid');
-  if (hasOnlyLegacyPlaceholders) {
-    state.bills = [];
-  }
+function normalizeServiceKey(desc) {
+  return String(desc || '')
+    .toLowerCase()
+    .replace(/development server/g, 'developer server')
+    .trim();
+}
 
+function ensureSeededBills() {
   const client = findClientByIdentifier('hrmasalas2406');
   if (!client || !Array.isArray(client.invoices)) return false;
 
-  // Pick the latest paid invoice per distinct service
+  const beforeCount = state.bills.length;
+  let changed = 0;
+
+  // 1. Remove old generic placeholder bills if unpaid
+  const legacyPlaceholderDescs = new Set([
+    'domain renewal & whois privacy — hrmasalas.in',
+    'cloud server + managed database (nvme 4 vcpu)',
+    'search engine optimisation (google & local seo)'
+  ]);
+  state.bills = state.bills.filter((b) => {
+    if (b.status === 'Paid') return true;
+    return !legacyPlaceholderDescs.has(String(b.description || '').toLowerCase().trim());
+  });
+
+  // 2. Compute latest paid invoice per distinct service
   const latestByService = new Map();
   for (const inv of client.invoices) {
-    const normKey = String(inv.description || '')
-      .toLowerCase()
-      .replace(/development server/g, 'developer server')
-      .trim();
+    const normKey = normalizeServiceKey(inv.description);
     const paidIso = parseFlexibleDate(inv.paidDate || inv.date);
     if (!paidIso) continue;
     const prev = latestByService.get(normKey);
@@ -491,25 +501,63 @@ function ensureSeededBills() {
     }
   }
 
-  let changed = 0;
+  // 3. Remove any superseded unpaid bills for the same service (e.g. older due dates)
+  for (const [normKey, { inv, paidIso }] of latestByService.entries()) {
+    const expectedDue = addDurationToDate(paidIso, inv.duration || '1 month');
+    state.bills = state.bills.filter((b) => {
+      if (b.status === 'Paid') return true;
+      if (b.email !== client.email) return true;
+      if (normalizeServiceKey(b.description) !== normKey) return true;
+      return b.dueDate === expectedDue;
+    });
+  }
+
+  // 4. Deduplicate unpaid bills by (email + normKey + dueDate), keeping the cleanest 1
+  const seenUnpaid = new Map();
+  const deduped = [];
+  for (const b of state.bills) {
+    if (b.status === 'Paid') {
+      deduped.push(b);
+      continue;
+    }
+    const key = `${String(b.email || '').toLowerCase()}::${normalizeServiceKey(b.description)}::${b.dueDate || ''}`;
+    const existing = seenUnpaid.get(key);
+    if (!existing) {
+      seenUnpaid.set(key, b);
+      deduped.push(b);
+    } else {
+      // Prefer keeping the entry that has specific category or lastPaidDate
+      if (
+        (existing.serviceCategory === 'Cloud Services' && b.serviceCategory && b.serviceCategory !== 'Cloud Services') ||
+        (!existing.lastPaidDate && b.lastPaidDate)
+      ) {
+        const idx = deduped.indexOf(existing);
+        if (idx !== -1) deduped[idx] = b;
+        seenUnpaid.set(key, b);
+      }
+      changed += 1;
+    }
+  }
+  state.bills = deduped;
+
+  // 5. Ensure each latest service has exactly 1 bill (enrich in-place if already present)
   for (const [normKey, { inv, paidIso }] of latestByService.entries()) {
     const nextDue = addDurationToDate(paidIso, inv.duration || '1 month');
-    // Check if an unpaid bill already exists for this service
-    const existingIdx = state.bills.findIndex((b) => {
-      if (b.status === 'Paid') return false;
-      const bKey = String(b.description || '')
-        .toLowerCase()
-        .replace(/development server/g, 'developer server')
-        .trim();
-      return bKey === normKey && b.email === client.email;
-    });
+    const existing = state.bills.find(
+      (b) =>
+        b.email === client.email &&
+        normalizeServiceKey(b.description) === normKey &&
+        b.dueDate === nextDue
+    );
 
-    if (existingIdx !== -1) {
-      const existing = state.bills[existingIdx];
-      if (existing.sourceInvoiceId === inv.invoiceId) continue;
-      // Superseded by a newer paid invoice — remove old unpaid bill and recreate from latest paid date
-      state.bills.splice(existingIdx, 1);
-    } else if (state.bills.some((b) => b.sourceInvoiceId === inv.invoiceId)) {
+    if (existing) {
+      const targetCat = inferCategoryFromDescription(inv.description);
+      if (existing.serviceCategory !== targetCat || existing.lastPaidDate !== paidIso || existing.sourceInvoiceId !== inv.invoiceId) {
+        existing.serviceCategory = targetCat;
+        existing.lastPaidDate = paidIso;
+        existing.sourceInvoiceId = inv.invoiceId;
+        changed += 1;
+      }
       continue;
     }
 
@@ -532,8 +580,11 @@ function ensureSeededBills() {
     changed += 1;
   }
 
-  if (changed > 0) saveStore();
-  return changed > 0;
+  if (changed > 0 || state.bills.length !== beforeCount) {
+    saveStore();
+    return true;
+  }
+  return false;
 }
 
 function startAutoBillReminderLoop() {
